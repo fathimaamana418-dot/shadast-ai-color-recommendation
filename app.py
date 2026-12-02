@@ -3,6 +3,10 @@ import hashlib
 
 import os
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 import secrets
 
 import smtplib
@@ -24,6 +28,9 @@ import re
 from datetime import date, datetime
 
 from functools import wraps
+from urllib import error as urllib_error, parse as urllib_parse, request as urllib_request
+from concurrent.futures import ThreadPoolExecutor
+import threading
 
 from flask import (
 
@@ -1219,6 +1226,8 @@ def user_profile_api():
 
                 "savedAt": saved_at,
 
+                "analysisCount": max(0, int(stored_profile.get("analysisCount", 0) or 0)),
+
                 "hasSavedProfile": profile_row is not None,
 
             }
@@ -1254,6 +1263,8 @@ def user_profile_api():
             "bio": stored_profile.get("bio", ""),
 
             "profilePhoto": stored_profile.get("profilePhoto", ""),
+
+            "analysisCount": max(0, int(stored_profile.get("analysisCount", 0) or 0)),
 
         }
 
@@ -1537,6 +1548,77 @@ def user_profile_api():
 
 # -----------------------------------------------------------------------------
 
+@app.route("/api/profile/analysis", methods=["POST"])
+@login_required
+def increment_profile_analysis_count_api():
+    """Record one successfully completed colour or image analysis."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or data.get("source") not in {"colour", "image"}:
+        return api_error("Invalid analysis event.")
+
+    user_id = session["user_id"]
+    connection = get_db_or_none()
+    if connection is None:
+        return api_error("Database connection unavailable.", 503)
+
+    cursor = None
+    try:
+        cursor = connection.cursor(dictionary=True)
+
+        # Lock the owning account row so simultaneous analysis events are not lost.
+        cursor.execute(
+            "SELECT id FROM users WHERE id = %s FOR UPDATE",
+            (user_id,)
+        )
+        if cursor.fetchone() is None:
+            return api_error("Your account could not be found. Please log in again.", 401)
+
+        cursor.execute(
+            """
+            SELECT profile_json
+            FROM user_profiles
+            WHERE user_id = %s
+            LIMIT 1
+            FOR UPDATE
+            """,
+            (user_id,)
+        )
+        profile_row = cursor.fetchone()
+        stored_profile = load_profile_json(profile_row)
+
+        try:
+            current_count = int(stored_profile.get("analysisCount", 0) or 0)
+        except (TypeError, ValueError, OverflowError):
+            current_count = 0
+        current_count = max(0, current_count) + 1
+        stored_profile["analysisCount"] = current_count
+
+        cursor.execute(
+            """
+            INSERT INTO user_profiles (user_id, profile_json)
+            VALUES (%s, %s)
+            ON DUPLICATE KEY UPDATE
+                profile_json = VALUES(profile_json)
+            """,
+            (user_id, json.dumps(stored_profile, ensure_ascii=False))
+        )
+        connection.commit()
+
+        return no_store_json({
+            "success": True,
+            "analysisCount": current_count,
+            "message": "Analysis counted successfully."
+        })
+
+    except Exception:
+        connection.rollback()
+        app.logger.exception("Could not update the user's analysis count")
+        return api_error("Could not update your analysis count right now.", 500)
+
+    finally:
+        close_db_resources(cursor, connection)
+
+
 @app.route("/api/profile/password", methods=["POST"])
 
 @login_required
@@ -1729,7 +1811,11 @@ DEFAULT_SETTINGS = {
 
 }
 
-ALLOWED_LANGUAGES = {"en", "si", "ta"}
+ALLOWED_LANGUAGES = {
+    "en", "si", "ta", "hi", "ar", "bn", "ur", "zh-CN",
+    "ja", "ko", "fr", "es", "de", "it", "pt", "ru",
+    "nl", "tr", "id", "ms", "th", "vi", "pl", "sv", "el",
+}
 
 ALLOWED_ACCENT_COLOURS = {
 
@@ -1942,6 +2028,123 @@ def user_settings_api():
 # LOGOUT
 
 # -----------------------------------------------------------------------------
+
+
+# -----------------------------------------------------------------------------
+# NO-KEY GOOGLE WEB TRANSLATION BRIDGE (UNOFFICIAL)
+# -----------------------------------------------------------------------------
+# This endpoint uses Google's public web translation endpoint, not the official
+# Google Cloud Translation API. It requires no account or API key, but Google
+# may rate-limit or change the endpoint without notice. For production use an
+# official translation service or reviewed static translations.
+
+GOOGLE_WEB_LANGUAGE_CODES = {
+    "en": "en", "si": "si", "ta": "ta", "hi": "hi", "ar": "ar",
+    "bn": "bn", "ur": "ur", "zh-CN": "zh-CN", "ja": "ja", "ko": "ko",
+    "fr": "fr", "es": "es", "de": "de", "it": "it", "pt": "pt",
+    "ru": "ru", "nl": "nl", "tr": "tr", "id": "id", "ms": "ms",
+    "th": "th", "vi": "vi", "pl": "pl", "sv": "sv", "el": "el",
+}
+
+_GOOGLE_TRANSLATION_CACHE = {}
+_GOOGLE_TRANSLATION_CACHE_LOCK = threading.Lock()
+_GOOGLE_TRANSLATION_CACHE_LIMIT = 5000
+
+
+def _google_web_translate_one(text, target_language):
+    """Translate one UI string through Google's undocumented web endpoint."""
+    cache_key = (target_language, text)
+    with _GOOGLE_TRANSLATION_CACHE_LOCK:
+        cached = _GOOGLE_TRANSLATION_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
+    query = urllib_parse.urlencode({
+        "client": "dict-chrome-ex",
+        "sl": "en",
+        "tl": target_language,
+        "q": text,
+    })
+    # This GET endpoint is used by Google's web dictionary/translation clients.
+    url = "https://translate.googleapis.com/translate_a/t?" + query
+    outgoing = urllib_request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+            "Accept": "application/json,text/plain,*/*",
+        },
+        method="GET",
+    )
+    try:
+        with urllib_request.urlopen(outgoing, timeout=15) as upstream:
+            payload = json.loads(upstream.read().decode("utf-8"))
+    except urllib_error.HTTPError as error:
+        app.logger.warning("Public web translator returned HTTP %s", error.code)
+        if error.code == 429:
+            raise RuntimeError("The free web translator is temporarily rate-limiting requests. Please wait and try again.") from error
+        raise RuntimeError(f"The free web translator returned HTTP {error.code}.") from error
+    except (urllib_error.URLError, TimeoutError, OSError) as error:
+        app.logger.warning("Public web translator could not be reached.")
+        raise RuntimeError("Could not connect to the online translator. Check your internet connection.") from error
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        app.logger.warning("Public web translator returned an unreadable response.")
+        raise RuntimeError("The online translator returned an invalid response.") from error
+
+    translated = None
+    # The dict-chrome-ex endpoint normally returns [[translated, detected_lang]].
+    if (isinstance(payload, list) and payload and isinstance(payload[0], list)
+            and payload[0] and isinstance(payload[0][0], str)):
+        translated = payload[0][0]
+    # Keep a compatible parser for Google's alternate segmented JSON shape.
+    elif isinstance(payload, list) and payload and isinstance(payload[0], list):
+        translated = "".join(
+            segment[0]
+            for segment in payload[0]
+            if isinstance(segment, list) and segment and isinstance(segment[0], str)
+        )
+    translated = translated.strip() if isinstance(translated, str) else ""
+    if not translated:
+        raise RuntimeError("The online translator returned an empty translation.")
+
+    with _GOOGLE_TRANSLATION_CACHE_LOCK:
+        if len(_GOOGLE_TRANSLATION_CACHE) >= _GOOGLE_TRANSLATION_CACHE_LIMIT:
+            _GOOGLE_TRANSLATION_CACHE.clear()
+        _GOOGLE_TRANSLATION_CACHE[cache_key] = translated
+    return translated
+
+
+@app.route("/api/translate", methods=["POST"])
+@login_required
+def translate_interface_api():
+    """Translate small interface batches without requiring a provider account."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return api_error("Invalid translation request.")
+
+    language = data.get("language")
+    texts = data.get("texts")
+    if language not in GOOGLE_WEB_LANGUAGE_CODES or language == "en":
+        return api_error("Unsupported target language.")
+    if not isinstance(texts, list) or not texts or len(texts) > 25:
+        return api_error("A translation request must contain between 1 and 25 text items.")
+    if any(not isinstance(value, str) or not value.strip() or len(value) > 1500 for value in texts):
+        return api_error("Each translation text must be non-empty and under 1,500 characters.")
+    if sum(len(value) for value in texts) > 4500:
+        return api_error("The translation batch is too large. Please try again.")
+
+    target_language = GOOGLE_WEB_LANGUAGE_CODES[language]
+    try:
+        # Two workers keep the no-key public endpoint's request rate conservative.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            translated_texts = list(pool.map(
+                lambda value: _google_web_translate_one(value, target_language),
+                texts,
+            ))
+    except RuntimeError as error:
+        return api_error(str(error), 503)
+
+    return no_store_json({"translations": translated_texts, "language": language})
+
 
 # -------------------- DELETE USER ACCOUNT --------------------
 
