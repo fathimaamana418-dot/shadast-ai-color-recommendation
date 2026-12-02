@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadast | Settings</title>
+    <link rel="icon" type="image/png"
+      href="{{ url_for('static', filename='image/Circular Rainbow Splash Swirl.png') }}?v=20261120">
+
+    <style>
+        :root {
+            --bg: #030303;
+            --panel: #09070b;
+            --purple: #a000ff;
+            --pink: #ff16dc;
+            --text: #f7f5fa;
+            --muted: #c8c5d0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* HEADER - MATCHES UPLOAD IMAGE PAGE */
+
+        .topbar {
+            height: 84px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            padding: 0 28px 0 18px;
+            background: #030303;
+            border-bottom: 1px solid #493053;
+        }
+
+        .menu-button {
+            width: 36px;
+            height: 42px;
+            border: 0;
+            padding: 5px 2px;
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .menu-button span {
+            height: 3px;
+            width: 25px;
+            border-radius: 3px;
+            background: white;
+        }
+
+        .brand {
+            width: 245px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand img {
+            display: block;
+            width: 215px;
+            height: 65px;
+            object-fit: contain;
+        }
+
+        .header-spacer {
+            flex: 1;
+        }
+
+        .search-box {
+            width: min(355px, 28vw);
+            height: 44px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 15px;
+            border: 1px solid #bd00ff;
+            border-radius: 28px;
+            background: #050505;
+            box-shadow: 0 0 8px rgba(176, 0, 255, .08);
+        }
+
+        .search-box svg {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .search-box input {
+            width: 100%;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            color: white;
+            background: transparent;
+            font-size: 15px;
+        }
+
+        .search-box input::placeholder {
+            color: #aaa5b2;
+        }
+
+        .notification-button {
+            width: 38px;
+            height: 42px;
+            position: relative;
+            display: grid;
+            place-items: center;
+            background: transparent;
+            border: none;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .notification-button svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .notification-dot {
+            width: 9px;
+            height: 9px;
+            position: absolute;
+            top: 5px;
+            right: 4px;
+            border-radius: 50%;
+            background: #ff1744;
+        }
+
+        .header-account-menu {
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .header-profile {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            flex-shrink: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .header-profile:focus-visible {
+            outline: 2px solid #ed60ff;
+            outline-offset: 5px;
+            border-radius: 8px;
+        }
+
+        .account-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            z-index: 100;
+            width: min(280px, calc(100vw - 24px));
+            padding: 10px;
+            border: 1px solid #9700f7;
+            border-radius: 15px;
+            background: #0b0710;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, .55),
+                        0 0 18px rgba(160, 0, 255, .16);
+        }
+
+        .account-dropdown[hidden] {
+            display: none;
+        }
+
+        .account-dropdown-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 11px 12px 13px;
+            margin-bottom: 6px;
+            border-bottom: 1px solid #302037;
+        }
+
+        .account-dropdown-info span {
+            color: #aaa2b2;
+            font-size: 11px;
+        }
+
+        .account-dropdown-info strong {
+            overflow-wrap: anywhere;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .account-dropdown-info small {
+            overflow-wrap: anywhere;
+            color: #c8c5d0;
+            font-size: 12px;
+        }
+
+        .account-dropdown-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-height: 43px;
+            padding: 9px 12px;
+            border-radius: 9px;
+            color: #f7f5fa;
+            font-size: 14px;
+            text-decoration: none;
+            transition: background .18s ease, color .18s ease;
+        }
+
+        .account-dropdown-link:hover,
+        .account-dropdown-link:focus-visible {
+            background: #21102c;
+            color: #ed60ff;
+            outline: none;
+        }
+
+        .account-dropdown-link svg {
+            width: 19px;
+            height: 19px;
+            flex-shrink: 0;
+            color: #ed60ff;
+        }
+
+        .avatar {
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #8b00ff, #ff16cf);
+            color: #ffe8ff;
+            flex-shrink: 0;
+        }
+
+        .avatar.small {
+            width: 48px;
+            height: 48px;
+        }
+
+        .avatar.small svg {
+            width: 75%;
+            height: 75%;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .header-profile-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .chevron {
+            width: 18px;
+            height: 18px;
+            margin-left: 4px;
+            flex-shrink: 0;
+        }
+
+        /* SIDEBAR - EXACT DIMENSIONS FROM UPLOAD IMAGE */
+
+        .sidebar {
+            width: 254px;
+            position: fixed;
+            top: 84px;
+            bottom: 0;
+            left: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 15px 18px;
+            background: #030303;
+            border-right: 1px solid #7430a0;
+            transition: transform .25s ease;
+            overflow-y: auto;
+        }
+
+        .side-navigation {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-link {
+            min-height: 64px;
+            display: flex;
+            align-items: center;
+            gap: 21px;
+            padding: 0 17px;
+            color: #f5f1f8;
+            font-size: 17px;
+            border: 1px solid transparent;
+            border-radius: 15px;
+            transition: .2s ease;
+        }
+
+        .nav-link svg {
+            width: 29px;
+            height: 29px;
+            flex-shrink: 0;
+            color: #ed60ff;
+            stroke-width: 2.5;
+        }
+
+        .nav-link:hover {
+            background: #16091d;
+            border-color: #8f20ff;
+        }
+
+        .nav-link.active {
+            background: linear-gradient(100deg, #9c1127, #3b0612);
+            border-color: #ff1744;
+            box-shadow: 0 0 12px rgba(255, 23, 68, .17);
+        }
+
+        .nav-link.active svg {
+            color: #fff;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #573264;
+        }
+
+        .logout-link {
+            min-height: 53px;
+            display: flex;
+            align-items: center;
+            gap: 19px;
+            padding: 0 11px;
+            color: #f3f0f7;
+            font-size: 17px;
+        }
+
+        .logout-link svg {
+            width: 29px;
+            height: 29px;
+            color: #d943ff;
+            flex-shrink: 0;
+        }
+
+        /* MAIN PAGE */
+
+        .main-content {
+            margin-left: 254px;
+            padding: 104px 20px 35px;
+            min-width: 0;
+        }
+
+        .page-banner {
+            min-height: 190px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            padding: 28px 35px;
+            border: 1px solid #a000ff;
+            border-radius: 22px;
+            background: radial-gradient(
+                ellipse at 68% 60%,
+                #300044,
+                #100414 48%,
+                #050505 80%
+            );
+        }
+
+        .page-banner img {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60%;
+            height: 100%;
+            object-fit: cover;
+            opacity: .65;
+            -webkit-mask-image: linear-gradient(to right, transparent, black 30%);
+            mask-image: linear-gradient(to right, transparent, black 30%);
+        }
+
+        .banner-text {
+            position: relative;
+            z-index: 1;
+            width: 75%;
+        }
+
+        .banner-text h1 {
+            margin: 0 0 12px;
+            font-size: clamp(27px, 3vw, 40px);
+        }
+
+        .banner-text h1 span {
+            color: #e026ff;
+        }
+
+        .banner-text p {
+            margin: 0;
+            color: #f1eaf5;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .panel {
+            min-width: 0;
+            padding: 22px;
+            background: linear-gradient(145deg, #0b080d, #030303);
+            border: 1px solid #9700f7;
+            border-radius: 20px;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin: 0 0 8px;
+            font-size: 20px;
+        }
+
+        .heading-icon {
+            color: #ed26ff;
+            font-size: 27px;
+        }
+
+        .panel-description {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 17px 0;
+            border-bottom: 1px solid #302037;
+        }
+
+        .setting-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .setting-info {
+            min-width: 0;
+        }
+
+        .setting-info h3 {
+            margin: 0 0 6px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .setting-info p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* SELECT INPUTS */
+
+        .select-control {
+            width: 190px;
+            max-width: 45%;
+            min-height: 40px;
+            padding: 0 10px;
+            border: 1px solid #8434ef;
+            border-radius: 10px;
+            background: #100b14;
+            color: white;
+            outline: none;
+        }
+
+        .select-control:focus {
+            border-color: #ff16dc;
+        }
+
+        /* TOGGLE SWITCHES */
+
+        .toggle {
+            position: relative;
+            display: inline-flex;
+            width: 46px;
+            height: 26px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .toggle input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            border-radius: 30px;
+            background: #302637;
+            border: 1px solid #654078;
+            transition: .2s ease;
+        }
+
+        .toggle-track::before {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            top: 3px;
+            border-radius: 50%;
+            background: #c7b9ce;
+            transition: .2s ease;
+        }
+
+        .toggle input:checked + .toggle-track {
+            background: #691c79;
+            border-color: #ed60ff;
+        }
+
+        .toggle input:checked + .toggle-track::before {
+            transform: translateX(20px);
+            background: white;
+        }
+
+        .toggle input:focus-visible + .toggle-track {
+            outline: 2px solid white;
+            outline-offset: 3px;
+        }
+
+        /* ACCOUNT SUMMARY */
+
+        .account-summary {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .account-avatar {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            border: 1px solid #a000ff;
+            background: linear-gradient(145deg, #211129, #09070b);
+            color: #ed60ff;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .account-summary h3 {
+            margin: 0 0 5px;
+            font-size: 15px;
+        }
+
+        .account-summary p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .small-link {
+            color: #ed60ff;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .small-link:hover {
+            text-decoration: underline;
+        }
+
+        /* RESET AND SAVE BUTTONS */
+
+        .danger-zone {
+            margin-top: 18px;
+            padding: 15px;
+            border: 1px solid #592331;
+            border-radius: 13px;
+            background: rgba(92, 13, 35, .12);
+        }
+
+        .danger-zone h3 {
+            margin: 0 0 7px;
+            color: #ff718d;
+            font-size: 15px;
+        }
+
+        .danger-zone p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .button {
+            min-height: 42px;
+            padding: 10px 16px;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: .2s ease;
+        }
+
+        .button-secondary {
+            color: white;
+            background: #170d20;
+            border: 1px solid #78309a;
+        }
+
+        .button-secondary:hover {
+            border-color: #ed60ff;
+        }
+
+        .button-primary {
+            color: white;
+            border: 0;
+            background: linear-gradient(100deg, #8c00ff, #f000d8);
+        }
+
+        .button-primary:hover {
+            filter: brightness(1.15);
+        }
+
+        /* SECURITY / CHANGE PASSWORD */
+        .security-panel {
+            grid-column: 1 / -1;
+        }
+
+        .password-change-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .password-change-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .password-change-field label {
+            color: #eee5f4;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .password-change-field input {
+            width: 100%;
+            min-width: 0;
+            min-height: 43px;
+            padding: 11px 12px;
+            border: 1px solid #493251;
+            border-radius: 10px;
+            outline: none;
+            color: #fff;
+            background: #08060a;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .password-change-field input:focus {
+            border-color: #c000ff;
+            box-shadow: 0 0 0 3px #a000ff20;
+        }
+
+        .password-change-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 18px;
+        }
+
+        .password-change-status {
+            min-height: 20px;
+            margin: 12px 0 0;
+            color: #a8ffcb;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .password-change-status.error {
+            color: #ff718d;
+        }
+
+        .password-change-status.success {
+            color: #a8ffcb;
+        }
+
+        .danger-zone .button {
+            margin-top: 12px;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .status-message {
+            min-height: 20px;
+            margin: 12px 0 0;
+            color: #a8ffcb;
+            font-size: 13px;
+            line-height: 1.5;
+            text-align: right;
+        }
+
+
+
+        /* ACCOUNT DELETION - DANGER ZONE */
+        .delete-account-panel {
+            grid-column: 1 / -1;
+            border-color: #8b263f;
+            background: linear-gradient(145deg, #16070b, #070304);
+        }
+
+        .delete-account-panel .panel-heading {
+            color: #ff718d;
+        }
+
+        .delete-account-panel .heading-icon {
+            color: #ff4d70;
+        }
+
+        .delete-account-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding-top: 8px;
+        }
+
+        .delete-account-copy {
+            max-width: 760px;
+        }
+
+        .delete-account-copy strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .delete-account-copy p {
+            margin: 0;
+            color: #c8c5d0;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .button-danger {
+            min-height: 44px;
+            flex-shrink: 0;
+            padding: 11px 18px;
+            color: #fff;
+            border: 1px solid #ff4768;
+            border-radius: 11px;
+            background: linear-gradient(100deg, #a90c2d, #e51d4d);
+            font-weight: bold;
+            transition: .2s ease;
+        }
+
+        .button-danger:hover {
+            filter: brightness(1.15);
+            box-shadow: 0 0 16px rgba(255, 55, 95, .22);
+        }
+
+        .button-danger:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .delete-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, .78);
+            backdrop-filter: blur(5px);
+        }
+
+        .delete-modal-backdrop[hidden] {
+            display: none;
+        }
+
+        .delete-modal {
+            width: min(100%, 470px);
+            padding: 26px;
+            border: 1px solid #b52a4d;
+            border-radius: 20px;
+            background: #0b070a;
+            box-shadow: 0 0 35px rgba(255, 34, 83, .18);
+        }
+
+        .delete-modal h2 {
+            margin: 0 0 10px;
+            color: #ff718d;
+            font-size: 23px;
+        }
+
+        .delete-modal p {
+            margin: 0 0 18px;
+            color: #d0c5cc;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .delete-modal label {
+            display: block;
+            margin: 15px 0 7px;
+            color: #f7f5fa;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .delete-modal input,
+        .delete-modal textarea {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            color: #fff;
+            border: 1px solid #633344;
+            border-radius: 10px;
+            outline: none;
+            background: #171014;
+            font: inherit;
+        }
+
+        .delete-modal textarea {
+            min-height: 88px;
+            resize: vertical;
+        }
+
+        .delete-modal input:focus,
+        .delete-modal textarea:focus {
+            border-color: #ff4d70;
+            box-shadow: 0 0 0 3px rgba(255, 77, 112, .12);
+        }
+
+        .delete-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .delete-modal-status {
+            min-height: 18px;
+            margin-top: 12px !important;
+            color: #ff9aaf !important;
+            font-size: 13px !important;
+        }
+
+        /* RESPONSIVE LAYOUT */
+
+        @media (max-width: 1200px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 8px 0 25px #0009;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 100px 14px 25px;
+            }
+
+            .brand {
+                width: 138px;
+                height: 70px;
+            }
+
+            .brand img {
+                width: 138px;
+                height: 43px;
+                object-position: left center;
+            }
+
+            .search-box {
+                display: none;
+            }
+
+            .page-banner {
+                padding: 22px;
+            }
+
+            .banner-text {
+                width: 90%;
+            }
+
+            .page-banner img {
+                width: 75%;
+                opacity: .45;
+            }
+        }
+
+
+        @media (max-width: 650px) {
+            .password-change-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .password-change-actions .button {
+                width: 100%;
+            }
+
+            .delete-account-content {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .delete-account-content .button-danger {
+                width: 100%;
+            }
+
+            .delete-modal {
+                padding: 21px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar {
+                gap: 12px;
+                padding: 0 12px;
+            }
+
+            .brand {
+                width: 118px;
+            }
+
+            .brand img {
+                width: 118px;
+                height: 38px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .setting-row {
+                gap: 10px;
+            }
+
+            .setting-info h3 {
+                font-size: 14px;
+            }
+
+            .setting-info p {
+                font-size: 12px;
+            }
+
+            .select-control {
+                width: 155px;
+                font-size: 12px;
+            }
+
+            .action-bar {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .button {
+                padding: 9px;
+            }
+
+            .status-message {
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .brand {
+                width: 103px;
+            }
+
+            .brand img {
+                width: 103px;
+                height: 33px;
+            }
+        }
+
+
+        /* DASHBOARD-MATCHED HEADER RESPONSIVENESS */
+        @media (max-width: 850px) {
+            .topbar {
+                gap: 15px;
+            }
+
+            .header-profile-name,
+            .chevron {
+                display: none;
+            }
+
+            .search-box {
+                display: flex;
+                width: min(330px, 35vw);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .topbar {
+                height: 70px;
+                padding: 0 12px;
+                gap: 12px;
+            }
+
+            .brand {
+                width: 120px;
+                height: 60px;
+            }
+
+            .brand img {
+                width: 120px;
+                height: 55px;
+            }
+
+            .search-box {
+                width: auto;
+                flex: 1;
+                height: 40px;
+                gap: 6px;
+                padding: 0 10px;
+            }
+
+            .search-box input {
+                font-size: 12px;
+            }
+
+            .notification-button {
+                display: none;
+            }
+
+            .header-profile {
+                gap: 0;
+            }
+
+            .avatar.small {
+                width: 38px;
+                height: 38px;
+            }
+
+            .sidebar {
+                top: 70px;
+            }
+
+            .main-content {
+                padding-top: 84px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .brand {
+                width: 95px;
+            }
+
+            .brand img {
+                width: 100px;
+            }
+
+            .menu-button {
+                width: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER - MATCHES THE DASHBOARD -->
+    <header class="topbar">
+        <button class="menu-button" id="menuButton"
+                type="button" aria-label="Toggle navigation" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <a href="{{ url_for('dashboard') }}" class="brand" aria-label="Shadast home">
+            <img id="settingsBrandLogo"
+                 src="{{ url_for('static', filename='image/shadast-logo.png') }}"
+                 data-dark-logo="{{ url_for('static', filename='image/shadast-logo.png') }}"
+                 data-light-logo="{{ url_for('static', filename='image/shadast-logo_white.png') }}"
+                 alt="Shadast">
+        </a>
+
+        <div class="header-spacer"></div>
+
+        <label class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="7.3"></circle>
+                <path d="m16.2 16.2 5 5"></path>
+            </svg>
+            <input type="search" id="pageSearch"
+                   placeholder="Search colours, palettes..."
+                   aria-label="Search colours and palettes">
+        </label>
+
+        <button class="notification-button" type="button"
+                aria-label="Notifications" title="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                <path d="M10 21h4"></path>
+            </svg>
+            <span class="notification-dot"></span>
+        </button>
+
+        <div class="header-account-menu" id="headerAccountMenu">
+            <button class="header-profile" id="headerProfileButton" type="button"
+                    aria-label="Open account menu" aria-haspopup="true"
+                    aria-expanded="false" aria-controls="accountDropdown">
+                <span class="avatar small" id="headerAvatar" title="Account profile"
+                      aria-label="Account profile">
+                    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                        <circle cx="24" cy="16" r="9" fill="#f5d9ff"></circle>
+                        <path d="M7 43c1-10 7-15 17-15s16 5 17 15" fill="#f5d9ff"></path>
+                    </svg>
+                </span>
+                <span class="header-profile-name" id="headerProfileName">Shadast User</span>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"></path>
+                </svg>
+            </button>
+
+            <div class="account-dropdown" id="accountDropdown"
+                 role="menu" aria-label="Account options" hidden>
+                <div class="account-dropdown-info">
+                    <span>Currently signed in as</span>
+                    <strong id="accountDropdownName">Shadast User</strong>
+                    <small id="accountDropdownEmail"></small>
+                </div>
+                <a href="{{ url_for('profile') }}" class="account-dropdown-link" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+                    </svg>
+                    <span>My Profile</span>
+                </a>
+                <a href="{{ url_for('logout') }}" class="account-dropdown-link" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 17l5-5-5-5"></path>
+                        <path d="M21 12H9"></path>
+                        <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"></path>
+                    </svg>
+                    <span>Switch Account</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <nav class="side-navigation">
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="currentColor"
+                     stroke="currentColor" aria-hidden="true">
+                    <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1Z"/>
+                </svg>
+                <span>Home</span>
+            </a>
+
+            <a href="{{ url_for('colour_analysis') }}" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" aria-hidden="true">
+                    <path d="M12 3a9 9 0 1 0 0 18h1.3a2.2 2.2 0 0 0 1.7-3.6l-.7-.8a1.4 1.4 0 0 1 1-2.3H18a3 3 0 0 0 3-3C21 6.7 17 3 12 3Z"/>
+                    <circle cx="7.5" cy="10" r="1"/>
+                    <circle cx="11" cy="6.8" r="1"/>
+                    <circle cx="16" cy="8.5" r="1"/>
+                </svg>
+                <span>Colour Analysis</span>
+            </a>
+
+            <a href="{{ url_for('upload_image') }}" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <path d="m21 15-5-5L5 21"/>
+                </svg>
+                <span>Upload Image</span>
+            </a>
+
+            <a href="{{ url_for('saved_palettes') }}" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" aria-hidden="true">
+                    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+                </svg>
+                <span>Saved Palettes</span>
+            </a>
+
+            <a href="/profile" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" aria-hidden="true">
+                    <circle cx="12" cy="7" r="4"/>
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/>
+                </svg>
+                <span>My Profile</span>
+            </a>
+
+            <a href="{{ url_for('settings') }}"
+               class="nav-link active" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" aria-hidden="true">
+                    <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>
+                    <path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.8Z"
+                          transform="translate(-1 -1)"/>
+                </svg>
+                <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a class="nav-link" href="{{ url_for('logout') }}">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.2"
+                     stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M10 17l5-5-5-5"/>
+                    <path d="M15 12H3"/>
+                    <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+                </svg>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- SETTINGS CONTENT -->
+    <main class="main-content">
+
+        <section class="page-banner">
+            <img src="{{ url_for('static', filename='image/rainbow-swirl.png') }}"
+                 alt="" aria-hidden="true">
+
+            <div class="banner-text">
+                <h1>Account <span>Settings</span></h1>
+                <p>
+                    Personalise your Shadast experience, manage your preferences,
+                    and customise your workspace.
+                </p>
+            </div>
+        </section>
+
+        <form id="settingsForm">
+            <div class="settings-grid">
+
+                <!-- ACCOUNT SETTINGS -->
+                <section class="panel">
+                    <h2 class="panel-heading">
+                        <span class="heading-icon">◎</span>
+                        Account Settings
+                    </h2>
+                    <p class="panel-description">
+                        Manage your account preferences.
+                    </p>
+
+                    <div class="setting-row">
+                        <div class="account-summary">
+                            <div class="account-avatar">A</div>
+                            <div>
+                                <h3>Shadast User</h3>
+                                <p>View and manage your profile information.</p>
+                            </div>
+                        </div>
+                        <a class="small-link" href="/profile">View Profile →</a>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <h3>Language</h3>
+                            <p>Select your preferred interface language.</p>
+                        </div>
+                        <select class="select-control" id="language" aria-label="Interface language">
+                            <option value="en">English</option>
+                            <option value="si">සිංහල</option>
+                            <option value="ta">தமிழ்</option>
+                            <option value="hi">हिन्दी</option>
+                            <option value="ar">العربية</option>
+                            <option value="bn">বাংলা</option>
+                            <option value="ur">اردو</option>
+                            <option value="zh-CN">简体中文</option>
+                            <option value="ja">日本語</option>
+                            <option value="ko">한국어</option>
+                            <option value="fr">Français</option>
+                            <option value="es">Español</option>
+                            <option value="de">Deutsch</option>
+                            <option value="it">Italiano</option>
+                            <option value="pt">Português</option>
+                            <option value="ru">Русский</option>
+                            <option value="nl">Nederlands</option>
+                            <option value="tr">Türkçe</option>
+                            <option value="id">Bahasa Indonesia</option>
+                            <option value="ms">Bahasa Melayu</option>
+                            <option value="th">ไทย</option>
+                            <option value="vi">Tiếng Việt</option>
+                            <option value="pl">Polski</option>
+                            <option value="sv">Svenska</option>
+                            <option value="el">Ελληνικά</option>
+                        </select>
+                    </div>
+                    <p class="panel-description language-note" style="margin: 8px 0 0; font-size: 12px;">
+                        Interface text is translated with Microsoft Translator across the main Shadast pages. Internet access and an Azure Translator key are required.
+                    </p>
+                </section>
+
+                <!-- APPEARANCE -->
+                <section class="panel">
+                    <h2 class="panel-heading">
+                        <span class="heading-icon">◐</span>
+                        Appearance
+                    </h2>
+                    <p class="panel-description">
+                        Customise the appearance of your workspace.
+                    </p>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <h3>Dark Theme</h3>
+                            <p>Use the dark Shadast interface.</p>
+                        </div>
+                        <label class="toggle" aria-label="Dark theme">
+                            <input type="checkbox" id="darkMode" checked>
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- NOTIFICATIONS -->
+                <section class="panel">
+                    <h2 class="panel-heading">
+                        <span class="heading-icon">♧</span>
+                        Notifications
+                    </h2>
+                    <p class="panel-description">
+                        Control your notification preferences.
+                    </p>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <h3>Palette Recommendations</h3>
+                            <p>Receive updates about colour recommendations.</p>
+                        </div>
+                        <label class="toggle" aria-label="Palette recommendations">
+                            <input type="checkbox"
+                                   id="paletteNotifications" checked>
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <h3>Product Updates</h3>
+                            <p>Receive information about new features.</p>
+                        </div>
+                        <label class="toggle" aria-label="Product updates">
+                            <input type="checkbox" id="productUpdates">
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- PRIVACY -->
+                <section class="panel">
+                    <h2 class="panel-heading">
+                        <span class="heading-icon">◇</span>
+                        Privacy &amp; Data
+                    </h2>
+                    <p class="panel-description">
+                        Manage how your preferences are stored.
+                    </p>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <h3>Remember My Preferences</h3>
+                            <p>Save your settings in this browser.</p>
+                        </div>
+                        <label class="toggle" aria-label="Remember preferences">
+                            <input type="checkbox"
+                                   id="rememberPreferences" checked>
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+
+                    <div class="danger-zone">
+                        <h3>Reset Settings</h3>
+                        <p>
+                            Restore the default preferences on this browser.
+                            This does not delete saved palettes or accounts.
+                        </p>
+                        <button type="button"
+                                class="button button-secondary"
+                                id="resetButton">
+                            Reset Preferences
+                        </button>
+                    </div>
+                </section>
+
+                <!-- SECURITY: CHANGE PASSWORD -->
+                <section class="panel security-panel" aria-labelledby="changePasswordHeading">
+                    <h2 class="panel-heading" id="changePasswordHeading">
+                        <span class="heading-icon" aria-hidden="true">♙</span>
+                        Security &amp; Password
+                    </h2>
+                    <p class="panel-description">
+                        Change your password securely. Enter your current password and choose a new one.
+                    </p>
+
+                    <div class="password-change-grid">
+                        <div class="password-change-field">
+                            <label for="settingsCurrentPassword">Current password</label>
+                            <input type="password" id="settingsCurrentPassword"
+                                   autocomplete="current-password" placeholder="Enter current password">
+                        </div>
+                        <div class="password-change-field">
+                            <label for="settingsNewPassword">New password</label>
+                            <input type="password" id="settingsNewPassword"
+                                   autocomplete="new-password" placeholder="Enter new password">
+                        </div>
+                        <div class="password-change-field">
+                            <label for="settingsConfirmPassword">Confirm new password</label>
+                            <input type="password" id="settingsConfirmPassword"
+                                   autocomplete="new-password" placeholder="Re-enter new password">
+                        </div>
+                    </div>
+
+                    <p class="panel-description" style="margin: 12px 0 0; font-size: 12px;">
+                        Use at least 8 characters. A mixture of letters, numbers, and symbols is recommended.
+                    </p>
+                    <div class="password-change-actions">
+                        <button type="button" class="button button-primary" id="settingsChangePasswordButton">
+                            Change Password
+                        </button>
+                    </div>
+                    <p class="password-change-status" id="settingsPasswordStatus"
+                       role="status" aria-live="polite"></p>
+                </section>
+
+                <!-- DANGER ZONE: DELETE ACCOUNT -->
+                <section class="panel delete-account-panel" aria-labelledby="deleteAccountHeading">
+                    <h2 class="panel-heading" id="deleteAccountHeading">
+                        <span class="heading-icon" aria-hidden="true">⚠</span>
+                        Delete Account
+                    </h2>
+                    <p class="panel-description">
+                        Permanently remove your Shadast account and its associated information.
+                    </p>
+                    <div class="delete-account-content">
+                        <div class="delete-account-copy">
+                            <strong>This action cannot be undone.</strong>
+                            <p>
+                                Deleting your account will remove your profile, settings and saved palettes.
+                                You will be signed out immediately. Make sure you have saved anything you need.
+                            </p>
+                        </div>
+                        <button type="button" class="button-danger" id="openDeleteAccountButton">
+                            Delete My Account
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+
+            <div class="action-bar">
+                <button type="button" class="button button-secondary"
+                        id="discardButton">
+                    Discard Changes
+                </button>
+
+                <button type="submit" class="button button-primary">
+                    Save Settings
+                </button>
+            </div>
+
+            <p class="status-message" id="statusMessage"
+               role="status" aria-live="polite"></p>
+        </form>
+
+        <!-- CONFIRM ACCOUNT DELETION -->
+        <div class="delete-modal-backdrop" id="deleteAccountDialog" hidden>
+            <section class="delete-modal" role="dialog" aria-modal="true"
+                     aria-labelledby="deleteModalTitle" aria-describedby="deleteModalDescription">
+                <h2 id="deleteModalTitle">Permanently delete account?</h2>
+                <p id="deleteModalDescription">
+                    This will permanently delete your Shadast account, profile, settings and saved palettes.
+                    Enter your current password, confirm it, and optionally tell us why you are leaving.
+                </p>
+
+                <form id="deleteAccountForm">
+                    <label for="deleteAccountPassword">Current password</label>
+                    <input type="password" id="deleteAccountPassword"
+                           name="password" autocomplete="current-password" required>
+
+                    <label for="deleteAccountConfirmPassword">Confirm current password</label>
+                    <input type="password" id="deleteAccountConfirmPassword"
+                           name="confirmPassword" autocomplete="current-password" required>
+
+                    <label for="deleteAccountReason">Reason for deleting your account (optional)</label>
+                    <textarea id="deleteAccountReason" name="reason" rows="3"
+                              maxlength="500" placeholder="Tell us why you are leaving..."></textarea>
+
+                    <div class="delete-modal-actions">
+                        <button type="button" class="button button-secondary" id="cancelDeleteAccountButton">
+                            Cancel
+                        </button>
+                        <button type="submit" class="button-danger" id="confirmDeleteAccountButton">
+                            Permanently Delete
+                        </button>
+                    </div>
+                    <p class="delete-modal-status" id="deleteAccountStatus"
+                       role="status" aria-live="polite"></p>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        "use strict";
+
+        /* MOBILE SIDEBAR */
+
+        const menuButton = document.getElementById("menuButton");
+        const sidebar = document.getElementById("sidebar");
+        const headerAccountMenu = document.getElementById("headerAccountMenu");
+        const headerProfileButton = document.getElementById("headerProfileButton");
+        const accountDropdown = document.getElementById("accountDropdown");
+
+        function setAccountMenuOpen(open) {
+            accountDropdown.hidden = !open;
+            headerProfileButton.setAttribute("aria-expanded", String(open));
+        }
+
+        headerProfileButton.addEventListener("click", event => {
+            event.stopPropagation();
+            setAccountMenuOpen(accountDropdown.hidden);
+        });
+
+        document.addEventListener("click", event => {
+            if (!headerAccountMenu.contains(event.target)) {
+                setAccountMenuOpen(false);
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !accountDropdown.hidden) {
+                setAccountMenuOpen(false);
+                headerProfileButton.focus();
+            }
+
+            if (event.key === "ArrowDown" && document.activeElement === headerProfileButton) {
+                event.preventDefault();
+                setAccountMenuOpen(true);
+                accountDropdown.querySelector("a")?.focus();
+            }
+        });
+
+        accountDropdown.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                setAccountMenuOpen(false);
+                headerProfileButton.focus();
+            }
+        });
+
+        menuButton.addEventListener("click", () => {
+            const opened = sidebar.classList.toggle("open");
+            menuButton.setAttribute("aria-expanded", String(opened));
+        });
+
+        document.addEventListener("click", event => {
+            if (
+                window.innerWidth <= 850 &&
+                sidebar.classList.contains("open") &&
+                !sidebar.contains(event.target) &&
+                !menuButton.contains(event.target)
+            ) {
+                sidebar.classList.remove("open");
+                menuButton.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        /* SETTINGS: MYSQL API IS THE SOURCE OF TRUTH */
+
+        const STORAGE_KEY = "shadast_settings_v1";
+        const LANGUAGE_STORAGE_KEY = "shadast_language_v1";
+
+        const defaults = {
+            language: "en",
+            darkMode: true,
+            paletteNotifications: true,
+            productUpdates: false,
+            rememberPreferences: true
+        };
+
+        const allowedLanguages = [
+            "en", "si", "ta", "hi", "ar", "bn", "ur", "zh-CN", "ja", "ko",
+            "fr", "es", "de", "it", "pt", "ru", "nl", "tr", "id", "ms",
+            "th", "vi", "pl", "sv", "el"
+        ];
+
+        let savedSettings = { ...defaults };
+        let settingsReady = false;
+        let settingsSyncChannel = null;
+        let profileSyncChannel = null;
+
+        const statusMessage = document.getElementById("statusMessage");
+        const settingsForm = document.getElementById("settingsForm");
+        const saveButton = settingsForm.querySelector('[type="submit"]');
+        const headerAvatar = document.getElementById("headerAvatar");
+        const headerProfileName = document.getElementById("headerProfileName");
+        const accountDropdownName = document.getElementById("accountDropdownName");
+        const accountDropdownEmail = document.getElementById("accountDropdownEmail");
+        const accountAvatar = document.querySelector(".account-summary .account-avatar");
+        const accountName = document.querySelector(".account-summary h3");
+        const accountEmail = document.querySelector(".account-summary p");
+
+        function showStatus(message, success = true) {
+            statusMessage.textContent = message;
+            statusMessage.style.color = success ? "#a8ffcb" : "#ff718d";
+        }
+
+        function normalizeSettings(value) {
+            const source = value && typeof value === "object" ? value : {};
+            const result = { ...defaults };
+
+            if (allowedLanguages.includes(source.language)) {
+                result.language = source.language;
+            }
+
+            if (typeof source.darkMode === "boolean") {
+                result.darkMode = source.darkMode;
+            }
+[
+                "paletteNotifications",
+                "productUpdates",
+                "rememberPreferences"
+            ].forEach(key => {
+                if (typeof source[key] === "boolean") {
+                    result[key] = source[key];
+                }
+            });
+
+            return result;
+        }
+
+        function applyTheme(darkMode) {
+            const root = document.documentElement;
+            root.dataset.theme = darkMode ? "dark" : "light";
+
+            // Use the supplied alternate logo in Light Theme, and the standard logo in Dark Theme.
+            const brandLogo = document.getElementById("settingsBrandLogo");
+            if (brandLogo) {
+                const nextLogo = darkMode
+                    ? brandLogo.dataset.darkLogo
+                    : brandLogo.dataset.lightLogo;
+                if (nextLogo && !brandLogo.src.endsWith(nextLogo.split("/").pop())) {
+                    brandLogo.src = nextLogo;
+                }
+            }
+
+            let themeStyle = document.getElementById("shadast-theme-style");
+
+            if (!darkMode) {
+                if (!themeStyle) {
+                    themeStyle = document.createElement("style");
+                    themeStyle.id = "shadast-theme-style";
+                    document.head.appendChild(themeStyle);
+                }
+
+                themeStyle.textContent = `
+                    body {
+                        background: #f6f1fa !important;
+                        color: #24162b !important;
+                    }
+                    .topbar, .sidebar {
+                        background: #ffffff !important;
+                        border-color: #d6c4df !important;
+                    }
+                    .topbar { box-shadow: 0 2px 12px rgba(50, 20, 65, .05) !important; }
+                    .menu-button span { background: #24162b !important; }
+                    .search-box {
+                        background: #ffffff !important;
+                        border-color: #c5a3d5 !important;
+                        box-shadow: 0 0 8px rgba(120, 50, 150, .06) !important;
+                    }
+                    .search-box svg, .notification-button,
+                    .header-profile, .header-profile svg, .chevron {
+                        color: #30213a !important;
+                    }
+                    .search-box input { color: #24162b !important; }
+                    .search-box input::placeholder { color: #81748a !important; }
+                    .notification-dot { background: #ff1744 !important; }
+                    .avatar { color: #ffffff !important; }
+                    .account-dropdown {
+                        background: #ffffff !important;
+                        border-color: #c5a3d5 !important;
+                        box-shadow: 0 12px 30px rgba(40, 15, 55, .14) !important;
+                    }
+                    .account-dropdown-info { border-color: #e4d7eb !important; }
+                    .account-dropdown-info strong,
+                    .account-dropdown-link { color: #30213a !important; }
+                    .account-dropdown-info span,
+                    .account-dropdown-info small { color: #64566c !important; }
+                    .account-dropdown-link svg { color: var(--purple) !important; }
+                    .account-dropdown-link:hover,
+                    .account-dropdown-link:focus-visible {
+                        background: #f0e3f8 !important;
+                        color: #8a00bd !important;
+                    }
+                    .nav-link { color: #30213a !important; }
+                    .nav-link svg, .logout-link svg { color: var(--purple) !important; }
+                    .nav-link:hover { background: #f0e3f8 !important; border-color: #dfc6eb !important; }
+                    .nav-link.active {
+                        color: #ffffff !important;
+                        background: linear-gradient(100deg, #9c1127, #3b0612) !important;
+                        border-color: #ff1744 !important;
+                    }
+                    .nav-link.active svg { color: #ffffff !important; }
+                    .logout-link { color: #30213a !important; }
+                    .sidebar-bottom { border-color: #d6c4df !important; }
+                    .page-banner {
+                        background: radial-gradient(ellipse at 68% 60%, #f0dcfa, #eee5f4 48%, #ffffff 80%) !important;
+                        border-color: var(--purple) !important;
+                    }
+                    .page-banner img { opacity: .34 !important; }
+                    .banner-text h1, .banner-text p { color: #24162b !important; }
+                    .panel {
+                        color: #24162b !important;
+                        background: linear-gradient(145deg, #ffffff, #f8f3fb) !important;
+                        border-color: var(--purple) !important;
+                        box-shadow: 0 3px 14px rgba(70, 25, 90, .04) !important;
+                    }
+                    .panel-heading, .setting-info h3, .account-summary h3,
+                    .password-change-field label { color: #24162b !important; }
+                    .heading-icon, .small-link { color: var(--purple) !important; }
+                    .panel-description, .setting-info p,
+                    .account-summary p, .danger-zone p,
+                    .delete-account-copy p { color: #64566c !important; }
+                    .setting-row, .action-bar { border-color: #e4d7eb !important; }
+                    .select-control {
+                        color: #24162b !important;
+                        background: #ffffff !important;
+                        border-color: #b98bce !important;
+                    }
+                    .select-control option { color: #24162b !important; background: #ffffff !important; }
+                    .toggle-track { background: #e5d9ea !important; border-color: #bda8c8 !important; }
+                    .toggle-track::before { background: #ffffff !important; box-shadow: 0 1px 3px rgba(0,0,0,.2) !important; }
+                    .toggle input:checked + .toggle-track {
+                        background: var(--purple) !important;
+                        border-color: var(--purple) !important;
+                    }
+.account-avatar {
+                        border-color: var(--purple) !important;
+                        background: #f0e3f8 !important;
+                        color: #8a00bd !important;
+                    }
+                    .button-secondary {
+                        color: #30213a !important;
+                        background: #ffffff !important;
+                        border-color: #b98bce !important;
+                    }
+                    .button-secondary:hover { background: #f5eafa !important; border-color: var(--purple) !important; }
+                    .button-primary { color: #ffffff !important; }
+                    .status-message { color: #177044 !important; }
+                    .password-change-field input {
+                        color: #24162b !important;
+                        background: #ffffff !important;
+                        border-color: #cdb9d8 !important;
+                    }
+                    .password-change-field input::placeholder { color: #81748a !important; }
+                    .password-change-status { color: #177044 !important; }
+                    .password-change-status.error { color: #b42345 !important; }
+                    .password-change-status.success { color: #177044 !important; }
+                    .danger-zone {
+                        background: #fff4f6 !important;
+                        border-color: #edb5c1 !important;
+                    }
+                    .danger-zone h3 { color: #b42345 !important; }
+                    .delete-account-panel {
+                        background: linear-gradient(145deg, #fff7f8, #fff1f3) !important;
+                        border-color: #e9a2b1 !important;
+                    }
+                    .delete-account-panel .panel-heading,
+                    .delete-account-panel .heading-icon,
+                    .delete-account-copy strong { color: #b42345 !important; }
+                    .delete-modal-backdrop { background: rgba(35, 20, 42, .38) !important; }
+                    .delete-modal {
+                        background: #ffffff !important;
+                        border-color: #e4a0b0 !important;
+                        box-shadow: 0 18px 45px rgba(45, 15, 35, .2) !important;
+                    }
+                    .delete-modal h2 { color: #b42345 !important; }
+                    .delete-modal p { color: #64566c !important; }
+                    .delete-modal label { color: #30213a !important; }
+                    .delete-modal input, .delete-modal textarea {
+                        color: #24162b !important;
+                        background: #ffffff !important;
+                        border-color: #d7b9c3 !important;
+                    }
+                    .delete-modal input::placeholder,
+                    .delete-modal textarea::placeholder { color: #81748a !important; }
+                    .delete-modal-status { color: #b42345 !important; }
+                    :focus-visible { outline-color: #8a00bd !important; }
+                `;
+            } else if (themeStyle) {
+                themeStyle.remove();
+            }
+        }
+
+        function getSettings() {
+            return {
+                language: document.getElementById("language").value,
+                darkMode: document.getElementById("darkMode").checked,
+                paletteNotifications:
+                    document.getElementById("paletteNotifications").checked,
+                productUpdates:
+                    document.getElementById("productUpdates").checked,
+                rememberPreferences:
+                    document.getElementById("rememberPreferences").checked
+            };
+        }
+
+        function renderSettings(settings) {
+            const safeSettings = normalizeSettings(settings);
+
+            document.getElementById("language").value = safeSettings.language;
+            document.getElementById("darkMode").checked = safeSettings.darkMode;
+            document.getElementById("paletteNotifications").checked =
+                safeSettings.paletteNotifications;
+            document.getElementById("productUpdates").checked =
+                safeSettings.productUpdates;
+            document.getElementById("rememberPreferences").checked =
+                safeSettings.rememberPreferences;
+
+            applyTheme(safeSettings.darkMode);
+            try {
+                localStorage.setItem(LANGUAGE_STORAGE_KEY, safeSettings.language);
+            } catch (error) {
+                console.warn("Language preference could not be stored in this browser.", error);
+            }
+            window.ShadastI18n?.setLanguage(safeSettings.language);
+        }
+
+        function updateLocalPreferenceCache(settings) {
+            try {
+                localStorage.setItem(LANGUAGE_STORAGE_KEY, settings.language);
+                if (settings.rememberPreferences) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+                } else {
+                    localStorage.removeItem(STORAGE_KEY);
+                }
+            } catch (error) {
+                console.warn("Browser preference cache is unavailable.", error);
+            }
+        }
+
+        function publishSettingsUpdate(settings) {
+            const update = {
+                type: "settings-updated",
+                settings: { ...settings }
+            };
+
+            window.shadastSettings = { ...settings };
+
+            window.dispatchEvent(new CustomEvent("shadast:settings-updated", {
+                detail: update.settings
+            }));
+
+            if (settingsSyncChannel) {
+                settingsSyncChannel.postMessage(update);
+            }
+        }
+
+        async function loadSettings(showMessage = false) {
+            try {
+                const response = await fetch("/api/settings", {
+                    method: "GET",
+                    credentials: "same-origin",
+                    headers: { "Accept": "application/json" },
+                    cache: "no-store"
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || `Could not load settings (HTTP ${response.status}).`
+                    );
+                }
+
+                savedSettings = normalizeSettings(data);
+                try {
+                    const browserLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+                    if (allowedLanguages.includes(browserLanguage)) {
+                        savedSettings.language = browserLanguage;
+                    }
+                } catch (_) { /* Continue with the account language. */ }
+                settingsReady = true;
+
+                renderSettings(savedSettings);
+                updateLocalPreferenceCache(savedSettings);
+
+                window.shadastSettings = { ...savedSettings };
+
+                if (showMessage) {
+                    showStatus("Settings refreshed from your account.");
+                }
+
+                return true;
+            } catch (error) {
+                console.error("Settings load failed:", error);
+
+                if (!settingsReady) {
+                    try {
+                        const cached = localStorage.getItem(STORAGE_KEY);
+
+                        if (cached) {
+                            savedSettings = normalizeSettings(JSON.parse(cached));
+                            renderSettings(savedSettings);
+                            showStatus(
+                                "Could not connect to the server. Showing saved browser preferences.",
+                                false
+                            );
+                            return false;
+                        }
+                    } catch (cacheError) {
+                        console.warn("Could not read browser preferences.", cacheError);
+                    }
+                }
+
+                showStatus(error.message || "Could not load your settings.", false);
+                return false;
+            }
+        }
+
+        async function saveSettings() {
+            const settings = normalizeSettings(getSettings());
+            const requestedLanguage = settings.language;
+
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+            showStatus("Saving your settings...");
+
+            async function sendSettings(payload) {
+                const response = await fetch("/api/settings", {
+                    method: "PUT",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify(payload),
+                    cache: "no-store"
+                });
+                const data = await response.json().catch(() => ({}));
+                return { response, data };
+            }
+
+            try {
+                let { response, data } = await sendSettings(settings);
+                let browserOnlyLanguage = false;
+
+                // Older versions of the API may accept only English, Sinhala and Tamil.
+                // Save the other preferences with a legacy language value, while keeping
+                // the selected language in the browser for the cross-page translator.
+                if (!response.ok && !["en", "si", "ta"].includes(requestedLanguage)) {
+                    const fallbackPayload = {
+                        ...settings,
+                        language: ["en", "si", "ta"].includes(savedSettings.language)
+                            ? savedSettings.language
+                            : "en"
+                    };
+                    const fallback = await sendSettings(fallbackPayload);
+                    response = fallback.response;
+                    data = fallback.data;
+                    browserOnlyLanguage = response.ok;
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || `Could not save settings (HTTP ${response.status}).`
+                    );
+                }
+
+                const serverLanguage = typeof data.settings?.language === "string"
+                    ? data.settings.language
+                    : null;
+                if (serverLanguage && serverLanguage !== requestedLanguage) {
+                    browserOnlyLanguage = true;
+                }
+                savedSettings = normalizeSettings(data.settings || settings);
+                savedSettings.language = requestedLanguage;
+                settingsReady = true;
+
+                renderSettings(savedSettings);
+                updateLocalPreferenceCache(savedSettings);
+                publishSettingsUpdate(savedSettings);
+
+                showStatus(browserOnlyLanguage
+                    ? "Your settings were saved. This language is saved in this browser; account-wide language sync needs a server update."
+                    : "Settings saved successfully to your account.");
+            } catch (error) {
+                console.error("Settings save failed:", error);
+                showStatus(error.message || "Could not save settings.", false);
+            } finally {
+                saveButton.disabled = false;
+                saveButton.textContent = "Save Settings";
+            }
+        }
+
+        /* ACCOUNT PROFILE DISPLAY */
+
+        function applyProfile(profile) {
+            if (!profile || typeof profile !== "object") return;
+
+            const firstName = typeof profile.firstName === "string"
+                ? profile.firstName.trim()
+                : "";
+            const lastName = typeof profile.lastName === "string"
+                ? profile.lastName.trim()
+                : "";
+            const fullName = [firstName, lastName].filter(Boolean).join(" ");
+            const displayName = fullName || "Shadast User";
+            const email = typeof profile.email === "string" ? profile.email : "";
+            const photo = typeof profile.profilePhoto === "string"
+                ? profile.profilePhoto.trim()
+                : "";
+            const initials = [firstName, lastName]
+                .filter(Boolean)
+                .map(part => part.charAt(0))
+                .join("")
+                .slice(0, 2)
+                .toUpperCase() || "A";
+
+            if (headerAvatar) {
+                headerAvatar.title = displayName;
+                headerAvatar.setAttribute("aria-label", displayName + " profile");
+            }
+            if (headerProfileName) {
+                headerProfileName.textContent = displayName;
+            }
+            if (accountDropdownName) {
+                accountDropdownName.textContent = displayName;
+            }
+            if (accountDropdownEmail) {
+                accountDropdownEmail.textContent = email;
+                accountDropdownEmail.hidden = !email;
+            }
+
+            [headerAvatar, accountAvatar].forEach(avatar => {
+                if (!avatar) return;
+
+                if (photo) {
+                    const image = document.createElement("img");
+                    image.src = photo;
+                    image.alt = displayName + " profile picture";
+                    image.style.width = "100%";
+                    image.style.height = "100%";
+                    image.style.objectFit = "cover";
+                    image.style.borderRadius = "50%";
+                    avatar.replaceChildren(image);
+                } else {
+                    avatar.textContent = initials;
+                }
+            });
+
+            if (accountName) {
+                accountName.textContent = displayName;
+            }
+
+            if (accountEmail) {
+                accountEmail.textContent = email || "View and manage your profile information.";
+            }
+        }
+
+        async function loadProfile() {
+            try {
+                const response = await fetch("/api/profile", {
+                    method: "GET",
+                    credentials: "same-origin",
+                    headers: { "Accept": "application/json" },
+                    cache: "no-store"
+                });
+
+                const profile = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    throw new Error(
+                        profile.error || `Could not load profile (HTTP ${response.status}).`
+                    );
+                }
+
+                applyProfile(profile);
+                window.dispatchEvent(new CustomEvent("shadast:profile-loaded", {
+                    detail: profile
+                }));
+            } catch (error) {
+                console.error("Profile load failed on Settings page:", error);
+            }
+        }
+
+        /* SAVE, DISCARD AND RESET */
+
+        settingsForm.addEventListener("submit", event => {
+            event.preventDefault();
+            saveSettings();
+        });
+
+        document.getElementById("discardButton").addEventListener("click", () => {
+            renderSettings(savedSettings);
+            showStatus("Unsaved changes discarded.");
+        });
+
+        document.getElementById("resetButton").addEventListener("click", () => {
+            if (!confirm("Reset all settings to their defaults?")) {
+                return;
+            }
+
+            renderSettings(defaults);
+            saveSettings();
+        });
+        document.getElementById("language").addEventListener("change", event => {
+            const selectedLanguage = event.target.value;
+            try {
+                localStorage.setItem(LANGUAGE_STORAGE_KEY, selectedLanguage);
+            } catch (_) { /* The selector still works for this page. */ }
+            window.ShadastI18n?.setLanguage(selectedLanguage);
+            showStatus("Language preview updated. Save Settings to keep your preference.");
+        });
+
+document.getElementById("darkMode").addEventListener("change", event => {
+            applyTheme(event.target.checked);
+            showStatus("Theme preview updated. Save to keep it.");
+        });
+
+        /* CHANGE PASSWORD */
+        const settingsCurrentPassword = document.getElementById("settingsCurrentPassword");
+        const settingsNewPassword = document.getElementById("settingsNewPassword");
+        const settingsConfirmPassword = document.getElementById("settingsConfirmPassword");
+        const settingsChangePasswordButton = document.getElementById("settingsChangePasswordButton");
+        const settingsPasswordStatus = document.getElementById("settingsPasswordStatus");
+
+        function showPasswordStatus(message, type = "") {
+            settingsPasswordStatus.textContent = message;
+            settingsPasswordStatus.className = "password-change-status" + (type ? " " + type : "");
+        }
+
+        settingsChangePasswordButton.addEventListener("click", async () => {
+            const currentPassword = settingsCurrentPassword.value;
+            const newPassword = settingsNewPassword.value;
+            const confirmPassword = settingsConfirmPassword.value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showPasswordStatus("Please complete all three password fields.", "error");
+                if (!currentPassword) settingsCurrentPassword.focus();
+                else if (!newPassword) settingsNewPassword.focus();
+                else settingsConfirmPassword.focus();
+                return;
+            }
+
+            if (newPassword.length < 8) {
+                showPasswordStatus("Your new password must contain at least 8 characters.", "error");
+                settingsNewPassword.focus();
+                return;
+            }
+
+            if (newPassword === currentPassword) {
+                showPasswordStatus("Choose a new password that differs from your current password.", "error");
+                settingsNewPassword.focus();
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showPasswordStatus("The new password and confirmation do not match.", "error");
+                settingsConfirmPassword.focus();
+                return;
+            }
+
+            settingsChangePasswordButton.disabled = true;
+            settingsChangePasswordButton.textContent = "Updating...";
+            showPasswordStatus("Updating your password...");
+
+            try {
+                const response = await fetch("/api/profile/password", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({ currentPassword, newPassword }),
+                    cache: "no-store"
+                });
+
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(result.error || `Could not update password (HTTP ${response.status}).`);
+                }
+
+                settingsCurrentPassword.value = "";
+                settingsNewPassword.value = "";
+                settingsConfirmPassword.value = "";
+                showPasswordStatus(result.message || "Password updated successfully.", "success");
+            } catch (error) {
+                showPasswordStatus(error.message || "Could not update your password.", "error");
+            } finally {
+                settingsChangePasswordButton.disabled = false;
+                settingsChangePasswordButton.textContent = "Change Password";
+            }
+        });
+
+        /* ACCOUNT DELETION
+           The protected backend endpoint is added as the next integration step. */
+        const deleteDialog = document.getElementById("deleteAccountDialog");
+        const deleteForm = document.getElementById("deleteAccountForm");
+        const deletePasswordInput = document.getElementById("deleteAccountPassword");
+        const deleteConfirmPasswordInput = document.getElementById("deleteAccountConfirmPassword");
+        const deleteReasonInput = document.getElementById("deleteAccountReason");
+        const deleteStatus = document.getElementById("deleteAccountStatus");
+        const confirmDeleteButton = document.getElementById("confirmDeleteAccountButton");
+
+        function closeDeleteDialog() {
+            deleteDialog.hidden = true;
+            deleteForm.reset();
+            deleteStatus.textContent = "";
+            confirmDeleteButton.disabled = false;
+            confirmDeleteButton.textContent = "Permanently Delete";
+        }
+
+        document.getElementById("openDeleteAccountButton").addEventListener("click", () => {
+            deleteDialog.hidden = false;
+            deletePasswordInput.focus();
+        });
+
+        document.getElementById("cancelDeleteAccountButton").addEventListener("click", closeDeleteDialog);
+
+        deleteDialog.addEventListener("click", event => {
+            if (event.target === deleteDialog) closeDeleteDialog();
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !deleteDialog.hidden) closeDeleteDialog();
+        });
+
+        deleteForm.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const password = deletePasswordInput.value;
+            const confirmPassword = deleteConfirmPasswordInput.value;
+            const reason = deleteReasonInput.value.trim();
+
+            if (!password) {
+                deleteStatus.textContent = "Enter your current password to continue.";
+                deletePasswordInput.focus();
+                return;
+            }
+
+            if (!confirmPassword) {
+                deleteStatus.textContent = "Confirm your current password to continue.";
+                deleteConfirmPasswordInput.focus();
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                deleteStatus.textContent = "The passwords do not match. Please check them.";
+                deleteConfirmPasswordInput.focus();
+                return;
+            }
+
+            const accepted = window.confirm(
+                "Are you sure you want to permanently delete your Shadast account? This action cannot be undone."
+            );
+            if (!accepted) return;
+
+            confirmDeleteButton.disabled = true;
+            confirmDeleteButton.textContent = "Deleting...";
+            deleteStatus.textContent = "Securely deleting your account...";
+
+            try {
+                const response = await fetch("/api/account/delete", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                        "X-Shadast-Action": "delete-account"
+                    },
+                    body: JSON.stringify({
+                        password,
+                        confirmPassword,
+                        reason,
+                        // Retained for compatibility with the existing protected endpoint.
+                        confirmation: "DELETE"
+                    }),
+                    cache: "no-store"
+                });
+
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(data.error || `Account deletion failed (HTTP ${response.status}).`);
+                }
+
+                window.location.assign(data.redirect || "/logout");
+            } catch (error) {
+                deleteStatus.textContent = error.message || "Could not delete your account.";
+                confirmDeleteButton.disabled = false;
+                confirmDeleteButton.textContent = "Permanently Delete";
+            }
+        });
+
+        /* SEARCH FIELD */
+
+        document.getElementById("pageSearch").addEventListener("keydown", event => {
+            if (event.key === "Enter" && event.target.value.trim()) {
+                event.preventDefault();
+                showStatus("Search has not been connected yet.", false);
+            }
+        });
+
+        /* CROSS-PAGE AND CROSS-TAB SYNCHRONIZATION */
+
+        if ("BroadcastChannel" in window) {
+            try {
+                settingsSyncChannel = new BroadcastChannel("shadast-settings-sync");
+
+                settingsSyncChannel.addEventListener("message", event => {
+                    if (event.data && event.data.type === "settings-updated") {
+                        loadSettings();
+                    }
+                });
+
+                profileSyncChannel = new BroadcastChannel("shadast-profile-sync");
+
+                profileSyncChannel.addEventListener("message", event => {
+                    if (event.data && event.data.type === "profile-updated") {
+                        applyProfile(event.data.profile);
+                        loadProfile();
+                    }
+                });
+            } catch (error) {
+                console.warn("Cross-page synchronization is unavailable.", error);
+            }
+        }
+
+        window.addEventListener("shadast:settings-refresh-requested", () => {
+            loadSettings(true);
+        });
+
+        window.addEventListener("shadast:profile-updated", event => {
+            applyProfile(event.detail);
+            loadProfile();
+        });
+
+        window.addEventListener("pageshow", event => {
+            if (event.persisted) {
+                loadSettings();
+                loadProfile();
+            }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") {
+                loadSettings();
+                loadProfile();
+            }
+        });
+
+        /* INITIAL LOAD */
+
+        Promise.all([
+            loadSettings(),
+            loadProfile()
+        ]);
+    </script>
+
+
+    <script src="{{ url_for('static', filename='js/shadast-language.js') }}"></script>
+</body>
+</html>

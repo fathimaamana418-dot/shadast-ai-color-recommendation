@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Shadast | Colour Analysis</title>
+<link rel="icon" type="image/png"
+      href="{{ url_for('static', filename='image/Circular Rainbow Splash Swirl.png') }}?v=4">
+
+<style>
+:root {
+    --bg: #030303;
+    --panel: #080808;
+    --purple: #a000ff;
+    --pink: #ff16dc;
+    --cyan: #00d9ff;
+    --text: #f7f5fa;
+    --muted: #c8c5d0;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+}
+
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+/* HEADER */
+.topbar {
+    height: 84px;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    padding: 0 28px 0 18px;
+    background: #030303;
+    border-bottom: 1px solid #493053;
+}
+
+.menu-button {
+    width: 36px;
+    height: 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    padding: 5px 2px;
+    flex-shrink: 0;
+}
+
+.menu-button span {
+    width: 25px;
+    height: 3px;
+    background: #f7f7f7;
+    border-radius: 3px;
+}
+
+.brand {
+    width: 245px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.brand img {
+    width: 215px;
+    height: 65px;
+    object-fit: contain;
+}
+
+.header-spacer { flex: 1; }
+
+.search-box {
+    width: min(355px, 28vw);
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 15px;
+    border: 1px solid #bd00ff;
+    border-radius: 28px;
+    background: #050505;
+}
+
+.search-box svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.search-box input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    color: white;
+    background: transparent;
+    font-size: 15px;
+}
+
+.search-box input::placeholder { color: #aaa5b2; }
+
+.notification-button {
+    width: 38px;
+    height: 42px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: none;
+    color: white;
+}
+
+.notification-button svg { width: 28px; height: 28px; }
+
+.notification-dot {
+    width: 9px;
+    height: 9px;
+    position: absolute;
+    top: 5px;
+    right: 4px;
+    border-radius: 50%;
+    background: #ff1744;
+}
+
+.header-account {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.header-profile {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    flex-shrink: 0;
+    padding: 6px 9px;
+    border: 1px solid transparent;
+    border-radius: 28px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.header-profile:hover,
+.header-profile[aria-expanded="true"] {
+    background: #16091d;
+    border-color: #8420b5;
+}
+
+.header-profile:focus-visible,
+.account-dropdown a:focus-visible {
+    outline: 2px solid #ed60ff;
+    outline-offset: 3px;
+}
+
+.header-profile[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+}
+
+.chevron {
+    transition: transform .2s ease;
+}
+
+.account-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 60;
+    width: 260px;
+    padding: 9px;
+    border: 1px solid #8e22bd;
+    border-radius: 16px;
+    background: #0b080e;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .55), 0 0 18px rgba(160, 0, 255, .16);
+}
+
+.account-dropdown[hidden] {
+    display: none;
+}
+
+.account-dropdown-user {
+    padding: 11px 12px 13px;
+    border-bottom: 1px solid #302037;
+    margin-bottom: 7px;
+}
+
+.account-dropdown-name {
+    display: block;
+    overflow: hidden;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-dropdown-email {
+    display: block;
+    overflow: hidden;
+    margin-top: 5px;
+    color: #bdb3c6;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 43px;
+    padding: 0 12px;
+    border-radius: 10px;
+    color: #f5eff9;
+    font-size: 14px;
+    transition: background .2s ease, color .2s ease;
+}
+
+.account-dropdown a:hover {
+    background: #21102b;
+    color: #f0a5ff;
+}
+
+.account-dropdown a svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    color: #df5aff;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #8b00ff, #ff16cf);
+    color: #ffe8ff;
+    flex-shrink: 0;
+}
+
+.avatar.small { width: 48px; height: 48px; }
+.avatar.large { width: 86px; height: 86px; }
+.avatar svg { width: 75%; height: 75%; }
+.header-profile-name { font-size: 16px; font-weight: 600; }
+.chevron { width: 18px; height: 18px; margin-left: 4px; }
+
+/* SIDEBAR — ICON COLOURS AND SIZES PRESERVED */
+.sidebar {
+    width: 254px;
+    position: fixed;
+    top: 84px;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 15px 18px;
+    background: #030303;
+    border-right: 1px solid #7430a0;
+    transition: transform .25s ease;
+    overflow-y: auto;
+}
+
+.side-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.nav-link {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 21px;
+    padding: 0 17px;
+    color: #f5f1f8;
+    font-size: 17px;
+    border: 1px solid transparent;
+    border-radius: 15px;
+    transition: .2s ease;
+}
+
+.nav-link svg {
+    width: 29px;
+    height: 29px;
+    flex-shrink: 0;
+    color: #ed60ff;
+    stroke-width: 2.5;
+}
+
+.nav-link:hover {
+    background: #16091d;
+    border-color: #8f20ff;
+}
+
+.nav-link.active {
+    background: linear-gradient(100deg, #9c1127, #3b0612);
+    border-color: #ff1744;
+    box-shadow: 0 0 12px rgba(255, 23, 68, .17);
+}
+
+.nav-link.active svg { color: #fff; }
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid #573264;
+}
+
+.logout-link {
+    min-height: 53px;
+    display: flex;
+    align-items: center;
+    gap: 19px;
+    padding: 0 11px;
+    color: #f3f0f7;
+    font-size: 17px;
+}
+
+.logout-link svg {
+    width: 29px;
+    height: 29px;
+    color: #d943ff;
+}
+
+/* MAIN LAYOUT */
+.main-content {
+    min-width: 0;
+    margin-left: 254px;
+    padding: 104px 10px 24px 20px;
+}
+
+/* The welcome banner spans the complete content width. Below it,
+   action cards and Recent Palettes sit left, with Quick Tips on the right. */
+.dashboard-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 337px;
+    align-items: start;
+    gap: 19px;
+    margin-top: 20px;
+}
+
+.primary-column, .right-column { min-width: 0; }
+
+/* WELCOME BANNER */
+.welcome-banner {
+    height: 180px;
+    min-height: 180px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 25px 42px;
+    border: 1px solid #a000ff;
+    border-radius: 23px;
+    background: radial-gradient(
+        ellipse at 68% 60%,
+        #300044 0%,
+        #100414 40%,
+        #050505 75%
+    );
+    box-shadow: 0 0 14px rgba(155, 0, 255, .16);
+}
+
+.welcome-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 60%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: .94;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 28%);
+    mask-image: linear-gradient(to right, transparent, black 28%);
+}
+
+.welcome-text {
+    position: relative;
+    z-index: 1;
+    width: 57%;
+}
+
+.welcome-text h1 {
+    margin: 0 0 5px;
+    font-size: clamp(28px, 2.6vw, 40px);
+    line-height: 1.3;
+    letter-spacing: -.7px;
+}
+
+.welcome-text h2 {
+    margin: 0 0 14px;
+    color: #d52aff;
+    font-size: clamp(29px, 2.5vw, 39px);
+    line-height: 1.25;
+}
+
+.welcome-text p {
+    max-width: 390px;
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.5;
+    color: #f1eaf5;
+}
+
+/* ACTION CARDS */
+.action-grid {
+    display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.action-card {
+    min-width: 0;
+    height: 211px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 20px 16px;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(145deg, #100b13, #030303 70%);
+    border: 1px solid var(--card-color);
+    border-radius: 19px;
+    box-shadow: 0 0 13px var(--card-glow);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.action-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px var(--card-glow);
+}
+
+.action-card.pink {
+    --card-color: #ff0ad6;
+    --card-glow: rgba(255, 0, 214, .20);
+}
+
+.action-card.blue {
+    --card-color: #00c8ff;
+    --card-glow: rgba(0, 200, 255, .20);
+}
+
+.action-card.purple {
+    --card-color: #c000ff;
+    --card-glow: rgba(192, 0, 255, .20);
+}
+
+.action-card.gold {
+    --card-color: #ffb800;
+    --card-glow: rgba(255, 184, 0, .20);
+}
+
+.action-icon {
+    width: 75px;
+    height: 75px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+    border: 4px solid var(--card-color);
+    border-radius: 50%;
+    color: var(--card-color);
+    filter: drop-shadow(0 0 7px var(--card-color));
+}
+
+.action-icon svg {
+    width: 44px;
+    height: 44px;
+    stroke-width: 1.8;
+}
+
+.action-card h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    line-height: 1.25;
+}
+
+.action-card p {
+    max-width: calc(100% - 20px);
+    margin: 0;
+    color: #e0dce6;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.action-arrow {
+    width: 31px;
+    height: 31px;
+    position: absolute;
+    right: 13px;
+    bottom: 17px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--card-color);
+    border-radius: 50%;
+    color: var(--card-color);
+    font-size: 23px;
+    line-height: 1;
+}
+
+/* RECENT PALETTES */
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 30px 3px 15px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 21px;
+}
+
+.section-title svg {
+    width: 28px;
+    height: 28px;
+    color: #c536ff;
+}
+
+.view-all {
+    color: #00e5ff;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.palette-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.palette-card {
+    min-width: 0;
+    padding: 10px;
+    background: #070707;
+    border: 1px solid #39313f;
+    border-radius: 18px;
+    transition: border-color .2s ease;
+}
+
+/* No permanent first-card highlight */
+.palette-card:hover { border-color: #bd35ff; }
+
+.palette-image {
+    width: 100%;
+    height: 112px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #17111e;
+}
+
+.palette-colours {
+    display: flex;
+    gap: 8px;
+    margin: 10px 4px 8px;
+}
+
+.colour-dot {
+    width: 35px;
+    height: 35px;
+    max-width: 23%;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.palette-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 0 3px 1px;
+}
+
+.palette-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+}
+
+.palette-date {
+    margin: 5px 3px 0;
+    color: #a9a2b0;
+    font-size: 11px;
+}
+
+.heart-button {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: none;
+    color: #f5f1f8;
+    font-size: 26px;
+    line-height: 1;
+}
+
+.heart-button.favourite { color: #ff1744; }
+
+.palette-empty {
+    grid-column: 1 / -1;
+    padding: 24px 18px;
+    border: 1px dashed #6c2d80;
+    border-radius: 14px;
+    color: #d8c9e0;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.palette-empty a {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 9px 15px;
+    border: 1px solid #9234bd;
+    border-radius: 20px;
+    background: #180a20;
+}
+
+.palette-empty a:hover { border-color: #ff16dc; }
+
+/* PROFILE AND QUICK TIPS */
+.tips-panel {
+    padding: 21px 18px;
+    background: linear-gradient(145deg, #080808, #030303);
+    border: 1px solid #9700f7;
+    border-radius: 19px;
+    box-shadow: 0 0 10px rgba(150, 0, 255, .10);
+}
+
+.tips-panel { margin-top: 0; padding: 22px 18px 19px; }
+
+.tips-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 0 0 20px;
+    font-size: 21px;
+}
+
+.tips-heading svg { width: 29px; height: 29px; color: #b64aff; }
+
+/* QUICK TIPS ARE PLAIN INFORMATIONAL CARDS */
+.tip-item {
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 9px;
+    padding: 10px 12px;
+    background: linear-gradient(110deg, #111014, #0d0d0d);
+    border: 1px solid #29222f;
+    border-radius: 15px;
+}
+
+.tip-item:last-child { margin-bottom: 0; }
+
+.tip-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 34px;
+}
+
+.tip-text {
+    flex: 1;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e9e4ed;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1350px) {
+        .sidebar { width: 220px; }
+
+    .main-content {
+        margin-left: 220px;
+        padding-left: 15px;
+    }
+
+    .dashboard-content-grid {
+        grid-template-columns: minmax(0, 1fr) 290px;
+        gap: 14px;
+    }
+
+    .brand { width: 190px; }
+    .brand img { width: 180px; }
+    .action-grid { gap: 10px; }
+    .action-card { padding: 15px 12px; }
+    .action-card h3 { font-size: 15px; }
+    .action-card p { font-size: 13px; }
+    .palette-grid { gap: 9px; }
+    .colour-dot { width: 27px; height: 27px; }
+    .palette-name { font-size: 14px; }
+    .tips-panel { padding-left: 13px; padding-right: 13px; }
+    .tip-item { gap: 9px; padding: 9px; }
+    .tip-text { font-size: 13px; }
+}
+
+@media (max-width: 1050px) {
+    .sidebar { width: 78px; padding-left: 10px; padding-right: 10px; }
+    .nav-link { justify-content: center; padding: 0; }
+    .nav-link span, .logout-link span { display: none; }
+    .nav-link svg { width: 29px; height: 29px; }
+    .logout-link { justify-content: center; padding: 0; }
+
+    .main-content {
+        margin-left: 78px;
+        padding-right: 15px;
+    }
+
+    .dashboard-content-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .right-column {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+        margin-top: 22px;
+    }
+
+    .tips-panel { margin-top: 0; }
+    .topbar { gap: 15px; }
+    .header-profile-name, .chevron { display: none; }
+    .search-box { width: min(330px, 35vw); }
+}
+
+@media (max-width: 700px) {
+    .topbar { height: 70px; padding: 0 12px; gap: 12px; }
+    .brand { width: 120px; height: 60px; }
+    .brand img { width: 120px; height: 55px; }
+    .search-box { width: auto; flex: 1; height: 40px; gap: 6px; padding: 0 10px; }
+    .search-box input { font-size: 12px; }
+    .notification-button { display: none; }
+    .header-profile { gap: 0; }
+    .avatar.small { width: 38px; height: 38px; }
+
+    .sidebar {
+        top: 70px;
+        width: 250px;
+        transform: translateX(-100%);
+        padding: 18px 13px;
+        background: #08050a;
+        box-shadow: 8px 0 25px rgba(0,0,0,.6);
+    }
+
+    .sidebar.open { transform: translateX(0); }
+    .nav-link { justify-content: flex-start; gap: 17px; padding: 0 15px; }
+    .nav-link span, .logout-link span { display: inline; }
+    .logout-link { justify-content: flex-start; padding: 0 12px; }
+    .main-content { margin-left: 0; padding: 84px 12px 22px; }
+    .welcome-banner { height: 235px; padding: 22px; }
+
+    .welcome-art {
+        width: 100%;
+        opacity: .45;
+        -webkit-mask-image: linear-gradient(to right, transparent, black 45%);
+        mask-image: linear-gradient(to right, transparent, black 45%);
+    }
+
+    .welcome-text { width: 95%; }
+    .welcome-text h1 { font-size: 29px; }
+    .welcome-text h2 { font-size: 30px; }
+    .welcome-text p { max-width: 300px; font-size: 16px; }
+    .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .action-card { height: 200px; padding: 15px; }
+    .action-icon { width: 60px; height: 60px; margin-bottom: 10px; }
+    .action-icon svg { width: 34px; height: 34px; }
+    .action-card h3 { font-size: 15px; }
+    .action-card p { font-size: 12px; }
+    .action-arrow { width: 26px; height: 26px; right: 9px; bottom: 11px; font-size: 19px; }
+    .section-heading { margin-top: 24px; }
+    .section-title { font-size: 18px; }
+    .palette-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .palette-image { height: 100px; }
+    .colour-dot { width: 27px; height: 27px; }
+    .right-column { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
+}
+
+@media (max-width: 380px) {
+    .brand { width: 95px; }
+    .brand img { width: 100px; }
+    .menu-button { width: 28px; }
+    .welcome-text h1 { font-size: 25px; }
+    .welcome-text h2 { font-size: 26px; }
+    .action-card { padding: 12px; }
+    .action-card h3 { font-size: 14px; }
+    .action-card p { font-size: 11px; }
+}
+
+/* COMPLETE LIGHT THEME — follows the saved Appearance setting */
+body.light-theme {
+    --bg: #f5f3f8;
+    --panel: #ffffff;
+    --text: #241a2b;
+    --muted: #665d70;
+    background: var(--bg) !important;
+    color: var(--text) !important;
+    color-scheme: light;
+}
+
+/* Header */
+body.light-theme .topbar {
+    background: #ffffff !important;
+    border-bottom-color: #ded5e7 !important;
+    box-shadow: 0 2px 12px rgba(43, 20, 60, .06);
+}
+body.light-theme .menu-button span { background: #2b2132 !important; }
+body.light-theme .search-box {
+    background: #ffffff !important;
+    border-color: #c7a9dc !important;
+    box-shadow: 0 2px 8px rgba(75, 35, 105, .05);
+}
+body.light-theme .search-box svg,
+body.light-theme .notification-button { color: #362542 !important; }
+body.light-theme .search-box input {
+    color: #21182a !important;
+    caret-color: #8b20bd;
+}
+body.light-theme .search-box input::placeholder { color: #80758a !important; }
+body.light-theme .header-profile { color: #261b30 !important; }
+body.light-theme .header-profile:hover,
+body.light-theme .header-profile[aria-expanded="true"] {
+    background: #f3eafa !important;
+    border-color: #c9a0e2 !important;
+}
+body.light-theme .chevron { color: #4f3b5d !important; }
+body.light-theme .account-dropdown {
+    background: #ffffff !important;
+    border-color: #c9a0e2 !important;
+    box-shadow: 0 12px 32px rgba(42, 20, 58, .16);
+}
+body.light-theme .account-dropdown-user { border-bottom-color: #e7ddec !important; }
+body.light-theme .account-dropdown-name { color: #24182d !important; }
+body.light-theme .account-dropdown-email { color: #71657a !important; }
+body.light-theme .account-dropdown a { color: #34233f !important; }
+body.light-theme .account-dropdown a:hover {
+    background: #f3eafa !important;
+    color: #7620a5 !important;
+}
+body.light-theme .account-dropdown a svg { color: #9a34c5 !important; }
+
+/* Sidebar and navigation */
+body.light-theme .sidebar {
+    background: #ffffff !important;
+    border-right-color: #ded3e8 !important;
+    box-shadow: 2px 0 12px rgba(43, 20, 60, .035);
+}
+body.light-theme .nav-link { color: #392a45 !important; }
+body.light-theme .nav-link svg { color: #a044c6 !important; }
+body.light-theme .nav-link:hover {
+    background: #f4eafa !important;
+    border-color: #d3b1e4 !important;
+}
+body.light-theme .nav-link.active {
+    background: linear-gradient(100deg, #f2e3fa, #ead8f5) !important;
+    border-color: #bd7bd9 !important;
+    box-shadow: 0 2px 10px rgba(150, 65, 190, .10) !important;
+    color: #56216f !important;
+}
+body.light-theme .nav-link.active svg { color: #7926a3 !important; }
+body.light-theme .sidebar-bottom { border-top-color: #e6dbea !important; }
+body.light-theme .logout-link { color: #48364f !important; }
+body.light-theme .logout-link svg { color: #a044c6 !important; }
+
+/* Welcome banner */
+body.light-theme .welcome-banner {
+    background: linear-gradient(110deg, #ffffff 0%, #f5eafa 57%, #eee0f7 100%) !important;
+    border-color: #c18cdd !important;
+    box-shadow: 0 4px 18px rgba(107, 43, 143, .08) !important;
+}
+body.light-theme .welcome-art {
+    opacity: .42 !important;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 22%) !important;
+    mask-image: linear-gradient(to right, transparent, black 22%) !important;
+}
+body.light-theme .welcome-text h1 { color: #2b2032 !important; }
+body.light-theme .welcome-text h2 { color: #8b2bb5 !important; }
+body.light-theme .welcome-text p { color: #51465a !important; }
+
+/* Main cards and recent palettes */
+body.light-theme .action-card {
+    color: #2b2032 !important;
+    background: linear-gradient(145deg, #ffffff, #f8f5fb 78%) !important;
+    box-shadow: 0 3px 13px rgba(52, 24, 71, .07) !important;
+}
+body.light-theme .action-card:hover {
+    box-shadow: 0 7px 20px rgba(52, 24, 71, .12) !important;
+}
+body.light-theme .action-card p { color: #62566b !important; }
+body.light-theme .action-card .action-arrow { background: #ffffff !important; }
+body.light-theme .section-title { color: #2d2036 !important; }
+body.light-theme .section-title svg { color: #9439bd !important; }
+body.light-theme .view-all { color: #087e9f !important; }
+body.light-theme .palette-card {
+    background: #ffffff !important;
+    border-color: #e1d7e8 !important;
+    box-shadow: 0 2px 9px rgba(45, 25, 59, .045);
+}
+body.light-theme .palette-card:hover { border-color: #bb83d4 !important; }
+body.light-theme .palette-image { background-color: #f0eaf4 !important; }
+body.light-theme .palette-name { color: #2e2137 !important; }
+body.light-theme .palette-date { color: #81758a !important; }
+body.light-theme .heart-button { color: #68596f !important; }
+body.light-theme .heart-button.favourite { color: #e52e68 !important; }
+body.light-theme .palette-empty {
+    background: #ffffff !important;
+    border-color: #cfb5dc !important;
+    color: #5d5066 !important;
+}
+body.light-theme .palette-empty a {
+    background: #f5eafa !important;
+    border-color: #c18cda !important;
+    color: #65218a !important;
+}
+body.light-theme .palette-empty a:hover { border-color: #9d45c2 !important; }
+
+/* Quick Tips */
+body.light-theme .tips-panel {
+    background: linear-gradient(145deg, #ffffff, #faf7fc) !important;
+    border-color: #c18cda !important;
+    box-shadow: 0 3px 13px rgba(75, 38, 95, .07) !important;
+}
+body.light-theme .tips-heading { color: #30223a !important; }
+body.light-theme .tips-heading svg { color: #9639bd !important; }
+body.light-theme .tip-item {
+    background: linear-gradient(110deg, #f8f4fb, #f2edf6) !important;
+    border-color: #e4d9eb !important;
+}
+body.light-theme .tip-text { color: #51465a !important; }
+
+/* Keep the mobile navigation readable too */
+@media (max-width: 700px) {
+    body.light-theme .sidebar {
+        background: #ffffff !important;
+        box-shadow: 8px 0 25px rgba(38, 20, 49, .16) !important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <button class="menu-button" id="menuButton" type="button"
+            aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+
+    <a href="/dashboard" class="brand" aria-label="Shadast home">
+        <img
+             src="{{ url_for('static', filename='image/shadast-logo.png') }}"
+             data-dark-src="{{ url_for('static', filename='image/shadast-logo.png') }}"
+             data-light-src="{{ url_for('static', filename='image/shadast-logo_white.png') }}"
+             alt="Shadast">
+    </a>
+
+    <div class="header-spacer"></div>
+
+    <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="7.3"></circle>
+            <path d="m16.2 16.2 5 5"></path>
+        </svg>
+        <input type="search" id="dashboardSearch"
+               placeholder="Search colours, palettes..."
+               aria-label="Search colours and palettes">
+    </label>
+
+    <button class="notification-button" type="button" aria-label="Notifications" title="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+            <path d="M10 21h4"></path>
+        </svg>
+        <span class="notification-dot"></span>
+    </button>
+
+    <div class="header-account">
+        <button class="header-profile" id="accountMenuButton" type="button"
+                aria-label="Open account menu" aria-haspopup="true"
+                aria-expanded="false" aria-controls="accountDropdown">
+            <span class="avatar small" aria-label="Account profile">
+                <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                    <circle cx="24" cy="16" r="9" fill="#f5d9ff"></circle>
+                    <path d="M7 43c1-10 7-15 17-15s16 5 17 15" fill="#f5d9ff"></path>
+                </svg>
+            </span>
+            <span class="header-profile-name">Amana</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+            </svg>
+        </button>
+
+        <div class="account-dropdown" id="accountDropdown" aria-labelledby="accountMenuButton" hidden>
+            <div class="account-dropdown-user">
+                <span class="account-dropdown-name header-profile-name">Amana</span>
+                <span class="account-dropdown-email" id="headerAccountEmail">Signed-in account</span>
+            </div>
+            <a href="/profile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="7" r="4"></circle>
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2Z"></path>
+                </svg>
+                <span>My Profile</span>
+            </a>
+            <a href="/logout">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 17l5-5-5-5"></path>
+                    <path d="M15 12H3"></path>
+                    <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path>
+                </svg>
+                <span>Switch Account</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+    <nav class="side-navigation">
+        <a href="/dashboard" class="nav-link active" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" aria-hidden="true">
+                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1Z"></path>
+            </svg>
+            <span>Home</span>
+        </a>
+
+        <a href="/colour-analysis" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M12 3a9 9 0 1 0 0 18h1.3a2.2 2.2 0 0 0 1.7-3.6l-.7-.8a1.4 1.4 0 0 1 1-2.3H18a3 3 0 0 0 3-3C21 6.7 17 3 12 3Z"></path>
+                <circle cx="7.5" cy="10" r="1"></circle>
+                <circle cx="11" cy="6.8" r="1"></circle>
+                <circle cx="16" cy="8.5" r="1"></circle>
+            </svg>
+            <span>Colour Analysis</span>
+        </a>
+
+        <a href="/upload-image" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="m21 15-5-5L5 21"></path>
+            </svg>
+            <span>Upload Image</span>
+        </a>
+
+        <a href="/saved-palettes" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"></path>
+            </svg>
+            <span>Saved Palettes</span>
+        </a>
+
+        <a href="/profile" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <circle cx="12" cy="7" r="4"></circle>
+                <path d="M4 21v-2a8 8 0 0 1 16 0v2Z"></path>
+            </svg>
+            <span>My Profile</span>
+        </a>
+
+        <a href="/settings" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0-7 0Z"></path>
+                <path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.8Z" transform="translate(-1 -1)"></path>
+            </svg>
+            <span>Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="/logout" class="logout-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 17l5-5-5-5"></path>
+                <path d="M15 12H3"></path>
+                <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path>
+            </svg>
+            <span>Logout</span>
+        </a>
+    </div>
+</aside>
+<main class="main-content">
+    <section class="welcome-banner">
+        <img class="welcome-art"
+             src="{{ url_for('static', filename='image/rainbow-swirl.png') }}"
+             alt="Rainbow colour splash">
+
+        <div class="welcome-text">
+            <h1>Welcome Back,</h1>
+            <h2>Amana! 👋</h2>
+            <p>Discover, analyse and explore colours that match your unique style.</p>
+        </div>
+    </section>
+
+    <div class="dashboard-content-grid">
+        <section class="primary-column">
+
+        <section class="action-grid">
+            <a href="/colour-analysis" class="action-card pink">
+                <div class="action-icon">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M24 5a19 19 0 1 0 19 19c0-2.5-2-4.5-4.5-4.5H34a4 4 0 0 1-4-4c0-2.5-2.5-4.5-6-4.5Z"></path>
+                        <circle cx="15" cy="23" r="2.5"></circle>
+                        <circle cx="21" cy="15" r="2.5"></circle>
+                        <circle cx="30" cy="19" r="2.5"></circle>
+                        <circle cx="18" cy="32" r="2.5"></circle>
+                    </svg>
+                </div>
+                <h3>Choose a Colour</h3>
+                <p>Pick a colour or enter HEX code</p>
+                <span class="action-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a href="/upload-image" class="action-card blue">
+                <div class="action-icon">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M24 32V12"></path>
+                        <path d="m16 20 8-8 8 8"></path>
+                        <path d="M12 30a9 9 0 0 1 1-18 12 12 0 0 1 23 4 8 8 0 0 1 0 16h-6"></path>
+                        <path d="M17 38h14"></path>
+                    </svg>
+                </div>
+                <h3>Upload an Image</h3>
+                <p>Analyse colours from your image</p>
+                <span class="action-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <!-- Existing recommendation tools are on Colour Analysis -->
+            <a href="/colour-analysis" class="action-card purple">
+                <div class="action-icon">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m17 7 2.5 7.5L27 17l-7.5 2.5L17 27l-2.5-7.5L7 17l7.5-2.5Z"></path>
+                        <path d="m34 22 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"></path>
+                        <path d="m32 5 1.5 4.5L38 11l-4.5 1.5L32 17l-1.5-4.5L26 11l4.5-1.5Z"></path>
+                    </svg>
+                </div>
+                <h3>Get Recommendations</h3>
+                <p>Discover matching colour palettes</p>
+                <span class="action-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a href="/saved-palettes" class="action-card gold">
+                <div class="action-icon">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M24 40S5 28 5 16a10 10 0 0 1 19-4 10 10 0 0 1 19 4c0 12-19 24-19 24Z"></path>
+                    </svg>
+                </div>
+                <h3>View Saved Palettes</h3>
+                <p>Access your favourite colour combinations</p>
+                <span class="action-arrow" aria-hidden="true">→</span>
+            </a>
+        </section>
+
+        <div class="section-heading">
+            <h2 class="section-title">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2a10 10 0 1 0 0 20h1.5a2.5 2.5 0 0 0 1.8-4.2l-.6-.7a1.5 1.5 0 0 1 1.1-2.5H18a4 4 0 0 0 4-4c0-4.8-4.5-8.6-10-8.6Z"></path>
+                </svg>
+                Recent Palettes
+            </h2>
+            <a href="/saved-palettes" class="view-all">View All →</a>
+        </div>
+
+        <!-- Real palettes load here from /api/palettes -->
+        <section class="palette-grid" id="paletteGrid" aria-live="polite">
+            <div class="palette-empty">Loading your recent palettes...</div>
+        </section>
+    </section>
+
+    <aside class="right-column">
+        <!-- Quick Tips are information only, not clickable buttons -->
+        <section class="tips-panel">
+            <h2 class="tips-heading">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 18h6"></path>
+                    <path d="M10 22h4"></path>
+                    <path d="M8.2 14.5A7 7 0 1 1 16 14.5c-1.2 1-1.5 1.7-1.5 3.5h-5c0-1.8-.3-2.5-1.3-3.5Z"></path>
+                    <path d="M12 1v2M3 5l2 1M21 5l-2 1"></path>
+                </svg>
+                Quick Tips
+            </h2>
+
+            <div class="tip-item">
+                <span class="tip-icon">☀️</span>
+                <span class="tip-text">Try pastel colours<br>for a soft look.</span>
+            </div>
+
+            <div class="tip-item">
+                <span class="tip-icon">🌙</span>
+                <span class="tip-text">Darker shades work<br>well for formal styles.</span>
+            </div>
+
+            <div class="tip-item">
+                <span class="tip-icon">☆</span>
+                <span class="tip-text">Use complementary<br>colours for a bold look.</span>
+            </div>
+
+            <div class="tip-item">
+                <span class="tip-icon" style="color:#ff1744">♥</span>
+                <span class="tip-text">Save your favourite<br>palettes for later.</span>
+            </div>
+        </section>
+    </aside>
+    </div>
+</main>
+
+<script>
+"use strict";
+
+/* MOBILE SIDEBAR */
+const menuButton = document.getElementById("menuButton");
+const sidebar = document.getElementById("sidebar");
+
+menuButton.addEventListener("click", function () {
+    const opened = sidebar.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", String(opened));
+});
+
+/* HEADER ACCOUNT SWITCHER */
+const accountMenuButton = document.getElementById("accountMenuButton");
+const accountDropdown = document.getElementById("accountDropdown");
+
+function closeAccountMenu(returnFocus = false) {
+    if (!accountMenuButton || !accountDropdown) return;
+
+    accountDropdown.hidden = true;
+    accountMenuButton.setAttribute("aria-expanded", "false");
+
+    if (returnFocus) accountMenuButton.focus();
+}
+
+if (accountMenuButton && accountDropdown) {
+    accountMenuButton.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const willOpen = accountDropdown.hidden;
+        accountDropdown.hidden = !willOpen;
+        accountMenuButton.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    accountDropdown.addEventListener("click", function (event) {
+        event.stopPropagation();
+    });
+
+    document.addEventListener("click", function () {
+        closeAccountMenu();
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !accountDropdown.hidden) {
+            closeAccountMenu(true);
+        }
+    });
+}
+
+/* PALETTE DATA */
+const paletteGrid = document.getElementById("paletteGrid");
+const searchInput = document.getElementById("dashboardSearch");
+
+let savedPalettes = [];
+let palettesLoaded = false;
+
+function isHexColour(value) {
+    return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+}
+
+function cleanColours(colours) {
+    if (!Array.isArray(colours)) return [];
+
+    return colours
+        .filter(isHexColour)
+        .map(colour => colour.toUpperCase())
+        .slice(0, 20);
+}
+
+function parseFavourite(value) {
+    return value === true || value === 1 || value === "1";
+}
+
+function paletteSearchText(palette) {
+    return [
+        palette.name || "",
+        palette.sourceColour || "",
+        ...(palette.colours || [])
+    ].join(" ").toLowerCase();
+}
+
+function formatPaletteDate(value) {
+    if (!value) return "";
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+
+    return "Saved " + date.toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function createPaletteCard(palette) {
+    const colours = cleanColours(palette.colours);
+
+    const card = document.createElement("article");
+    card.className = "palette-card";
+    card.dataset.paletteId = String(palette.id ?? "");
+
+    const image = document.createElement("div");
+    image.className = "palette-image";
+    image.setAttribute("role", "img");
+    image.setAttribute(
+        "aria-label",
+        (palette.name || "Saved palette") + " colour preview"
+    );
+
+    if (colours.length > 0) {
+        const stops = [];
+        const segment = 100 / colours.length;
+
+        colours.forEach((colour, index) => {
+            const start = (index * segment).toFixed(2) + "%";
+            const end = ((index + 1) * segment).toFixed(2) + "%";
+            stops.push(colour + " " + start, colour + " " + end);
+        });
+
+        image.style.background =
+            "linear-gradient(90deg, " + stops.join(", ") + ")";
+    } else {
+        image.style.background =
+            "linear-gradient(135deg, #25102e, #080808)";
+    }
+
+    const dots = document.createElement("div");
+    dots.className = "palette-colours";
+
+    colours.slice(0, 4).forEach(colour => {
+        const dot = document.createElement("span");
+        dot.className = "colour-dot";
+        dot.style.backgroundColor = colour;
+        dot.title = colour;
+        dot.setAttribute("aria-label", colour);
+        dots.appendChild(dot);
+    });
+
+    const footer = document.createElement("div");
+    footer.className = "palette-footer";
+
+    const name = document.createElement("a");
+    name.className = "palette-name";
+    name.href = "/saved-palettes";
+    name.textContent = palette.name || "Untitled Palette";
+    name.title = "Open Saved Palettes";
+
+    const heart = document.createElement("button");
+    heart.type = "button";
+    heart.className =
+        "heart-button" + (palette.favourite ? " favourite" : "");
+    heart.textContent = palette.favourite ? "♥" : "♡";
+    heart.setAttribute("aria-pressed", String(Boolean(palette.favourite)));
+    heart.setAttribute(
+        "aria-label",
+        (palette.favourite ? "Remove " : "Add ") +
+        (palette.name || "palette") + " from favourites"
+    );
+    heart.title = heart.getAttribute("aria-label");
+    heart.addEventListener("click", function () {
+        toggleFavourite(palette, heart);
+    });
+
+    footer.append(name, heart);
+
+    const date = document.createElement("div");
+    date.className = "palette-date";
+    date.textContent = formatPaletteDate(palette.date);
+
+    card.append(image, dots, footer, date);
+    return card;
+}
+
+function showPaletteMessage(message, showLink = false) {
+    paletteGrid.replaceChildren();
+
+    const container = document.createElement("div");
+    container.className = "palette-empty";
+    container.appendChild(document.createTextNode(message));
+
+    if (showLink) {
+        container.appendChild(document.createElement("br"));
+
+        const link = document.createElement("a");
+        link.href = "/colour-analysis";
+        link.textContent = "Create a palette →";
+        container.appendChild(link);
+    }
+
+    paletteGrid.appendChild(container);
+}
+
+function renderPalettes() {
+    const query = searchInput.value.trim().toLowerCase();
+    paletteGrid.replaceChildren();
+
+    if (!palettesLoaded) {
+        showPaletteMessage("Loading your recent palettes...");
+        return;
+    }
+
+    if (savedPalettes.length === 0) {
+        showPaletteMessage(
+            "You have not saved any palettes yet. Create one in Colour Analysis and select Save Palette.",
+            true
+        );
+        return;
+    }
+
+    const filtered = savedPalettes.filter(palette =>
+        paletteSearchText(palette).includes(query)
+    );
+
+    const recent = filtered.slice(0, 4);
+
+    if (recent.length === 0) {
+        showPaletteMessage("No saved palettes match your search.");
+        return;
+    }
+
+    recent.forEach(palette => {
+        paletteGrid.appendChild(createPaletteCard(palette));
+    });
+}
+
+async function loadRecentPalettes() {
+    palettesLoaded = false;
+    renderPalettes();
+
+    try {
+        const response = await fetch("/api/palettes", {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            throw new Error(
+                data && data.error
+                    ? data.error
+                    : "Could not load saved palettes."
+            );
+        }
+
+        if (!Array.isArray(data)) {
+            throw new Error(
+                "The saved palettes API returned an unexpected response."
+            );
+        }
+
+        savedPalettes = data.map(palette => ({
+            ...palette,
+            colours: cleanColours(palette.colours),
+            favourite: parseFavourite(palette.favourite)
+        })).sort((a, b) => {
+            const aTime = a.date ? new Date(a.date).getTime() : 0;
+            const bTime = b.date ? new Date(b.date).getTime() : 0;
+            return bTime - aTime;
+        });
+
+        palettesLoaded = true;
+        renderPalettes();
+
+    } catch (error) {
+        palettesLoaded = true;
+
+        paletteGrid.replaceChildren();
+                const message = document.createElement("div");
+        message.className = "palette-empty";
+        message.textContent =
+            "Could not load recent palettes. Open Saved Palettes to check your saved items.";
+
+        const link = document.createElement("a");
+        link.href = "/saved-palettes";
+        link.textContent = "Open Saved Palettes →";
+
+        message.appendChild(document.createElement("br"));
+        message.appendChild(link);
+        paletteGrid.appendChild(message);
+
+        console.error("Dashboard palette load failed:", error);
+    }
+}
+
+async function toggleFavourite(palette, button) {
+    if (palette.id === undefined || palette.id === null) {
+        alert("This palette has no database ID, so its favourite status cannot be saved.");
+        return;
+    }
+
+    const previous = Boolean(palette.favourite);
+    const next = !previous;
+
+    button.disabled = true;
+    button.textContent = "…";
+
+    try {
+        const response = await fetch(
+            "/api/palettes/" + encodeURIComponent(palette.id),
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                credentials: "same-origin",
+                cache: "no-store",
+                body: JSON.stringify({ favourite: next })
+            }
+        );
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            throw new Error(
+                data && data.error
+                    ? data.error
+                    : "Could not update favourite."
+            );
+        }
+
+        palette.favourite = next;
+        renderPalettes();
+
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = previous ? "♥" : "♡";
+        button.classList.toggle("favourite", previous);
+        button.setAttribute("aria-pressed", String(previous));
+
+        alert(error.message || "Could not update favourite. Please try again.");
+    }
+}
+
+/* SEARCH REAL PALETTES BY NAME OR HEX CODE */
+searchInput.addEventListener("input", renderPalettes);
+
+/* LOAD PALETTES WHEN OPENING DASHBOARD */
+loadRecentPalettes();
+
+/*
+ * If the browser restores this page from its Back/Forward cache,
+ * reload the page so old sample palettes do not return.
+ */
+window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
+
+/* Refresh saved palette data when the dashboard regains focus. */
+window.addEventListener("focus", function () {
+    loadRecentPalettes();
+});
+</script>
+
+<script>
+
+/* SYNC THE HEADER AND DASHBOARD AVATARS WITH THE SIGNED-IN USER PROFILE */
+async function loadSharedProfileDisplay() {
+    try {
+        const response = await fetch("/api/profile", {
+            method: "GET",
+            credentials: "same-origin",
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || "Could not load profile information.");
+        }
+
+        const profile = await response.json();
+
+        const firstName = (profile.firstName || "").trim();
+        const lastName = (profile.lastName || "").trim();
+        const fullName = [firstName, lastName].filter(Boolean).join(" ");
+        const displayName = fullName || "Shadast User";
+        const email = typeof profile.email === "string" ? profile.email.trim() : "";
+
+        const accountEmail = document.getElementById("headerAccountEmail");
+        if (accountEmail) {
+            accountEmail.textContent = email || "Signed-in account";
+        }
+
+        const initials = displayName
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(part => part.charAt(0).toUpperCase())
+            .join("") || "U";
+
+        // Update the header name.
+        document.querySelectorAll(".header-profile-name").forEach(element => {
+            element.textContent = displayName;
+        });
+
+        // Update the dashboard welcome heading.
+        const welcomeHeading = document.querySelector(".welcome-text h2");
+
+        if (welcomeHeading) {
+            welcomeHeading.textContent = (firstName || displayName) + "! 👋";
+        }
+
+        // Update profile pictures.
+        const photo = typeof profile.profilePhoto === "string"
+            ? profile.profilePhoto
+            : "";
+
+        document.querySelectorAll(".header-profile .avatar").forEach(avatar => {
+            avatar.replaceChildren();
+
+            if (photo) {
+                const image = document.createElement("img");
+                image.src = photo;
+                image.alt = displayName + " profile picture";
+                image.style.width = "100%";
+                image.style.height = "100%";
+                image.style.objectFit = "cover";
+                image.style.borderRadius = "50%";
+                avatar.appendChild(image);
+            } else {
+                avatar.textContent = initials;
+                avatar.style.fontWeight = "bold";
+                avatar.style.fontSize =
+                    avatar.classList.contains("large") ? "28px" : "17px";
+            }
+
+            avatar.setAttribute(
+                "aria-label",
+                displayName + " profile picture"
+            );
+        });
+
+        window.dispatchEvent(new CustomEvent("shadast:profile-loaded", {
+            detail: profile
+        }));
+
+    } catch (error) {
+        console.error(
+            "Shadast profile display could not be updated:",
+            error
+        );
+    }
+}
+
+// Load profile data whenever the dashboard page opens.
+loadSharedProfileDisplay();
+
+// Keep the profile current when My Profile saves changes in another open tab.
+let dashboardProfileChannel = null;
+
+if ("BroadcastChannel" in window) {
+    try {
+        dashboardProfileChannel = new BroadcastChannel("shadast-profile-sync");
+
+        dashboardProfileChannel.addEventListener("message", function (event) {
+            if (event.data && event.data.type === "profile-updated") {
+                loadSharedProfileDisplay();
+            }
+        });
+
+    } catch (error) {
+        console.warn("Live profile synchronization is unavailable:", error);
+    }
+}
+
+// Also respond to same-page profile events when applicable.
+window.addEventListener("shadast:profile-updated", function () {
+    loadSharedProfileDisplay();
+});
+
+// Re-fetch if the browser restores the page from its Back/Forward cache.
+window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+        loadSharedProfileDisplay();
+        loadRecentPalettes();
+        loadDashboardSettings();
+    }
+});
+
+// Apply the account-wide Appearance preference to the complete Dashboard.
+function applyDashboardTheme(settings) {
+    const isDark = !settings || settings.darkMode !== false;
+    document.body.classList.toggle("light-theme", !isDark);
+
+    const logo = document.querySelector(".brand img");
+    if (logo) {
+        const nextSource = isDark ? logo.dataset.darkSrc : logo.dataset.lightSrc;
+        if (nextSource && logo.getAttribute("src") !== nextSource) {
+            logo.src = nextSource;
+        }
+    }
+}
+
+// Also react when another page publishes a fresh settings object.
+window.addEventListener("shadast:settings-updated", function (event) {
+    applyDashboardTheme(event.detail || window.shadastSettings || {});
+});
+
+// Re-apply the last fetched preference when the page is restored from cache.
+window.addEventListener("pageshow", function () {
+    if (window.shadastSettings) {
+        applyDashboardTheme(window.shadastSettings);
+    }
+});
+
+// Load the user's saved settings and publish them to page-level components.
+async function loadDashboardSettings() {
+    try {
+        const response = await fetch("/api/settings", {
+            method: "GET",
+            credentials: "same-origin",
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+        });
+
+        const settings = await response.json();
+
+        if (!response.ok) {
+            throw new Error(settings.error || "Could not load saved settings.");
+        }
+
+        window.shadastSettings = settings;
+        applyDashboardTheme(settings);
+
+        window.dispatchEvent(new CustomEvent("shadast:settings-updated", {
+            detail: settings
+        }));
+
+    } catch (error) {
+        console.error("Dashboard settings could not be loaded:", error);
+    }
+}
+
+loadDashboardSettings();
+
+// Other pages will broadcast this event after saving their settings.
+let dashboardSettingsChannel = null;
+
+if ("BroadcastChannel" in window) {
+    try {
+        dashboardSettingsChannel = new BroadcastChannel("shadast-settings-sync");
+
+        dashboardSettingsChannel.addEventListener("message", function (event) {
+            if (event.data && event.data.type === "settings-updated") {
+                loadDashboardSettings();
+            }
+        });
+
+    } catch (error) {
+        console.warn("Live settings synchronization is unavailable:", error);
+    }
+}
+
+// Refresh recent palettes when another page creates, deletes, or updates one.
+let dashboardPaletteChannel = null;
+
+if ("BroadcastChannel" in window) {
+    try {
+        dashboardPaletteChannel = new BroadcastChannel("shadast-palette-sync");
+
+        dashboardPaletteChannel.addEventListener("message", function (event) {
+            if (event.data && event.data.type === "palettes-updated") {
+                loadRecentPalettes();
+            }
+        });
+
+    } catch (error) {
+        console.warn("Live palette synchronization is unavailable:", error);
+    }
+}
+
+window.addEventListener("shadast:palettes-updated", loadRecentPalettes);
+
+</script>
+
+
+    <script src="{{ url_for('static', filename='js/shadast-language.js') }}"></script>
+</body>
+</html>

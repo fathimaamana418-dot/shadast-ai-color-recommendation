@@ -1,0 +1,749 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadast | Colour Analysis</title>
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='image/Circular Rainbow Splash Swirl.png') }}?v=1">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Header logo */
+        .header {
+            height: 77px;
+            padding: 8px 6%;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #252525;
+        }
+
+        .header-logo {
+            width: 180px;
+            height: 58px;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Main page layout */
+        .main-container {
+            min-height: calc(100vh - 77px);
+            padding: 30px 5%;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr)
+                                   minmax(400px, 1.15fr)
+                                   minmax(0, 1fr);
+            align-items: center;
+            gap: 35px;
+        }
+
+        /* Side image areas */
+        .side-section {
+            min-width: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /*
+           Keep these image dimensions consistent with
+           the corresponding images on the home page.
+        */
+        .side-image {
+            width: 310px;
+            height: 310px;
+            max-width: 100%;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .side-caption {
+            font-size: 21px;
+            line-height: 1.4;
+            margin: 20px 0 0;
+        }
+
+        /* Registration card */
+        .register-box {
+            width: 100%;
+            max-width: 540px;
+            justify-self: center;
+            padding: 20px 28px;
+            background: #0b0b0b;
+            border: 1px solid #7b2cff;
+            border-radius: 30px;
+            box-shadow: 0 0 20px rgba(123, 44, 255, 0.18);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .form-logo {
+            width: 170px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 4px;
+        }
+
+        .form-header h1 {
+            font-size: 20px;
+            font-weight: 500;
+            margin: 0 0 12px;
+        }
+
+        /* Flask flash messages */
+        .flash-message {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            text-align: center;
+            background: #1a1a1a;
+        }
+
+        .flash-message.success {
+            color: #7CFC98;
+            border: 1px solid #287a40;
+        }
+
+        .flash-message.error {
+            color: #ff6b81;
+            border: 1px solid #7a2635;
+        }
+
+        /* Input fields */
+        .form-group {
+            margin-bottom: 11px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 48px;
+            padding: 0 17px;
+            background: #1a1a1a;
+            border: 1px solid #3c3c3c;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #8b39ff;
+            box-shadow: 0 0 6px rgba(139, 57, 255, 0.25);
+        }
+
+        .form-group input::placeholder {
+            color: #999;
+        }
+
+        /* Password visibility controls */
+        .password-input-wrapper {
+            position: relative;
+        }
+
+        .password-input-wrapper input {
+            padding-right: 52px;
+        }
+
+        .password-hint {
+            display: block;
+            margin-top: 6px;
+            color: #aaa;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .password-visibility-button {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            border: 0;
+            border-radius: 6px;
+            color: #aaa;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .password-visibility-button:hover {
+            color: #fff;
+        }
+
+        .password-visibility-button:focus-visible {
+            outline: 2px solid #8b39ff;
+            outline-offset: 2px;
+        }
+
+        .password-visibility-button svg {
+            width: 21px;
+            height: 21px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Create account button */
+        .submit-button {
+            width: 100%;
+            height: 52px;
+            margin-top: 5px;
+            background: #ff0730;
+            color: #fff;
+            border: none;
+            border-radius: 28px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-button:hover {
+            background: #e60027;
+        }
+
+        /* Login and home links */
+        .bottom-links {
+            text-align: center;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        .bottom-links p {
+            margin: 7px 0;
+        }
+
+        .bottom-links a {
+            color: #00d9ff;
+            text-decoration: none;
+        }
+
+        .bottom-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Laptop screens */
+        @media (max-width: 1100px) {
+            .main-container {
+                grid-template-columns: minmax(0, 1fr)
+                                       minmax(360px, 1.2fr)
+                                       minmax(0, 1fr);
+                gap: 20px;
+                padding-left: 3%;
+                padding-right: 3%;
+            }
+
+            .side-image {
+                width: 260px;
+                height: 260px;
+            }
+
+            .side-caption {
+                font-size: 18px;
+            }
+
+            .register-box {
+                padding: 20px 24px;
+            }
+        }
+
+        /* Mobile and tablet screens */
+        @media (max-width: 800px) {
+            .header {
+                height: 70px;
+                padding-left: 20px;
+            }
+
+            .header-logo {
+                width: 150px;
+                height: 52px;
+            }
+
+            .main-container {
+                display: flex;
+                flex-direction: column;
+                padding: 28px 18px;
+                gap: 25px;
+            }
+
+            .side-section {
+                display: none;
+            }
+
+            .register-box {
+                max-width: 500px;
+                padding: 22px 24px;
+            }
+
+            .form-logo {
+                width: 155px;
+                height: 58px;
+            }
+        }
+
+        /* Short desktop screens */
+        @media (max-height: 760px) and (min-width: 801px) {
+            .main-container {
+                padding-top: 18px;
+                padding-bottom: 18px;
+            }
+
+            .side-image {
+                width: 260px;
+                height: 260px;
+            }
+
+            .register-box {
+                padding-top: 14px;
+                padding-bottom: 14px;
+            }
+
+            .form-header {
+                margin-bottom: 8px;
+            }
+
+            .form-logo {
+                height: 52px;
+            }
+
+            .form-header h1 {
+                margin-bottom: 8px;
+            }
+
+            .form-group {
+                margin-bottom: 8px;
+            }
+
+            .form-group input {
+                height: 44px;
+            }
+
+            .submit-button {
+                height: 48px;
+            }
+
+            .bottom-links {
+                margin-top: 8px;
+            }
+        }
+
+        .submit-button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .submit-button:disabled:hover {
+            background: #ff0730;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <a href="/" aria-label="Shadast home">
+            <img
+                class="header-logo"
+                src="{{ url_for('static', filename='image/shadast-logo.png') }}"
+                alt="Shadast Logo">
+        </a>
+    </header>
+
+    <main class="main-container">
+
+        <!-- Left side image -->
+        <section class="side-section">
+            <img
+                class="side-image"
+                src="{{ url_for('static', filename='image/rainbow-swirl.png') }}"
+                alt="Colourful rainbow swirl">
+
+            <p class="side-caption">Discover your perfect colours</p>
+        </section>
+
+        <!-- Registration form -->
+        <section class="register-box">
+
+            <div class="form-header">
+                <img
+                    class="form-logo"
+                    src="{{ url_for('static', filename='image/shadast-logo.png') }}"
+                    alt="Shadast Logo">
+
+                <h1>Create your account</h1>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <form id="registerForm" action="/register" method="POST">
+
+                <div class="form-group">
+                    <label for="fullname">Full Name</label>
+                    <input
+                        type="text"
+                        id="fullname"
+                        name="fullname"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-input-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required>
+                        <button
+                            class="password-visibility-button"
+                            type="button"
+                            data-password-toggle="password"
+                            aria-label="Show password"
+                            aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path class="eye-slash" d="M3 3 21 21" style="display:none"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <small class="password-hint">
+                        Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a symbol.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <div class="password-input-wrapper">
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Confirm your password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required>
+                        <button
+                            class="password-visibility-button"
+                            type="button"
+                            data-password-toggle="confirm_password"
+                            aria-label="Show confirm password"
+                            aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path class="eye-slash" d="M3 3 21 21" style="display:none"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 14px;">
+                    <button
+                        type="button"
+                        id="sendOtpButton"
+                        style="width: 100%; height: 46px; border: 1px solid #8b39ff; border-radius: 24px; background: #171020; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer;">
+                        Send OTP
+                    </button>
+                    <div id="otpSection" style="display: none; margin-top: 12px;">
+                        <label for="registrationOtp">Email Verification Code</label>
+                        <input
+                            type="text"
+                            id="registrationOtp"
+                            inputmode="numeric"
+                            maxlength="6"
+                            autocomplete="one-time-code"
+                            placeholder="Enter 6-digit OTP"
+                            style="width: 100%; height: 48px; margin-top: 6px; padding: 0 17px; background: #1a1a1a; border: 1px solid #3c3c3c; border-radius: 10px; color: #fff; font-size: 16px;">
+                        <button
+                            type="button"
+                            id="verifyOtpButton"
+                            style="width: 100%; height: 44px; margin-top: 10px; border: 1px solid #00d9ff; border-radius: 22px; background: #07191d; color: #00d9ff; font-size: 15px; font-weight: bold; cursor: pointer;">
+                            Verify OTP
+                        </button>
+                    </div>
+                    <p id="otpMessage" role="status" aria-live="polite" style="margin: 8px 2px 0; font-size: 13px; color: #aaa;"></p>
+                </div>
+
+                <button class="submit-button" id="createAccountButton" type="submit" disabled
+                    style="opacity: 0.45; cursor: not-allowed;">
+                    Create Account
+                </button>
+
+            </form>
+
+            <div class="bottom-links">
+                <p>
+                    Already registered?
+                    <a href="/login">Login</a>
+                </p>
+
+                <p>
+                    <a href="/">← Back to Home</a>
+                </p>
+            </div>
+
+        </section>
+
+        <!-- Right side image -->
+        <section class="side-section">
+            <img
+                class="side-image"
+                src="{{ url_for('static', filename='image/colour-modules.png') }}"
+                alt="Shadast colour recommendation modules">
+
+            <p class="side-caption">Smart Colour Recommendations</p>
+        </section>
+
+    </main>
+
+
+    <script>
+        // Check that both password fields match before submitting the form.
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("registerForm");
+            const passwordInput = document.getElementById("password");
+            const confirmPasswordInput = document.getElementById("confirm_password");
+
+            if (!form || !passwordInput || !confirmPasswordInput) {
+                return;
+            }
+
+            function validatePasswordStrength() {
+                const password = passwordInput.value;
+                const strongPasswordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}$/;
+
+                if (!password) {
+                    passwordInput.setCustomValidity("");
+                } else if (!strongPasswordPattern.test(password)) {
+                    passwordInput.setCustomValidity(
+                        "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol."
+                    );
+                } else {
+                    passwordInput.setCustomValidity("");
+                }
+            }
+
+            function validatePasswordMatch() {
+                if (confirmPasswordInput.value &&
+                    passwordInput.value !== confirmPasswordInput.value) {
+                    confirmPasswordInput.setCustomValidity("Passwords do not match.");
+                } else {
+                    confirmPasswordInput.setCustomValidity("");
+                }
+            }
+
+            // Show or hide each password independently.
+            document.querySelectorAll("[data-password-toggle]").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    const inputId = button.getAttribute("data-password-toggle");
+                    const input = document.getElementById(inputId);
+                    const slash = button.querySelector(".eye-slash");
+
+                    if (!input || !slash) return;
+
+                    const shouldShow = input.type === "password";
+                    input.type = shouldShow ? "text" : "password";
+                    slash.style.display = shouldShow ? "inline" : "none";
+                    button.setAttribute("aria-pressed", String(shouldShow));
+                    button.setAttribute(
+                        "aria-label",
+                        shouldShow
+                            ? (inputId === "password" ? "Hide password" : "Hide confirm password")
+                            : (inputId === "password" ? "Show password" : "Show confirm password")
+                    );
+                });
+            });
+
+            passwordInput.addEventListener("input", function () {
+                validatePasswordStrength();
+                validatePasswordMatch();
+            });
+            confirmPasswordInput.addEventListener("input", validatePasswordMatch);
+
+            const emailInput = document.getElementById("email");
+            const fullnameInput = document.getElementById("fullname");
+            const sendOtpButton = document.getElementById("sendOtpButton");
+            const otpSection = document.getElementById("otpSection");
+            const otpInput = document.getElementById("registrationOtp");
+            const verifyOtpButton = document.getElementById("verifyOtpButton");
+            const otpMessage = document.getElementById("otpMessage");
+            const createAccountButton = document.getElementById("createAccountButton");
+            let emailVerified = false;
+
+            function setOtpMessage(message, success) {
+                otpMessage.textContent = message;
+                otpMessage.style.color = success ? "#7CFC98" : "#ff6b81";
+            }
+
+            function resetVerificationIfDetailsChange() {
+                emailVerified = false;
+                createAccountButton.disabled = true;
+                createAccountButton.style.opacity = "0.45";
+                createAccountButton.style.cursor = "not-allowed";
+                otpSection.style.display = "none";
+                otpInput.value = "";
+                setOtpMessage("", false);
+            }
+
+            [fullnameInput, emailInput, passwordInput, confirmPasswordInput].forEach(function (field) {
+                field.addEventListener("input", resetVerificationIfDetailsChange);
+            });
+
+            sendOtpButton.addEventListener("click", async function () {
+                validatePasswordStrength();
+                validatePasswordMatch();
+
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                sendOtpButton.disabled = true;
+                sendOtpButton.textContent = "Sending...";
+                setOtpMessage("", false);
+
+                try {
+                    const response = await fetch("/api/register/send-otp", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            fullname: fullnameInput.value.trim(),
+                            email: emailInput.value.trim(),
+                            password: passwordInput.value,
+                            confirm_password: confirmPasswordInput.value
+                        })
+                    });
+                    const result = await response.json();
+
+                    if (!response.ok || !result.success) {
+                        throw new Error(result.error || "Could not send OTP.");
+                    }
+
+                    otpSection.style.display = "block";
+                    setOtpMessage(result.message, true);
+                    otpInput.focus();
+                } catch (error) {
+                    setOtpMessage(error.message || "Could not send OTP.", false);
+                } finally {
+                    sendOtpButton.disabled = false;
+                    sendOtpButton.textContent = "Resend OTP";
+                }
+            });
+
+            verifyOtpButton.addEventListener("click", async function () {
+                const code = otpInput.value.trim();
+                if (!/^\\d{6}$/.test(code)) {
+                    setOtpMessage("Please enter the 6-digit code.", false);
+                    return;
+                }
+
+                verifyOtpButton.disabled = true;
+                verifyOtpButton.textContent = "Verifying...";
+
+                try {
+                    const response = await fetch("/api/register/verify-otp", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            email: emailInput.value.trim(),
+                            otp: code
+                        })
+                    });
+                    const result = await response.json();
+
+                    if (!response.ok || !result.success) {
+                        throw new Error(result.error || "OTP verification failed.");
+                    }
+
+                    emailVerified = true;
+                    createAccountButton.disabled = false;
+                    createAccountButton.style.opacity = "1";
+                    createAccountButton.style.cursor = "pointer";
+                    sendOtpButton.disabled = true;
+                    sendOtpButton.textContent = "Email Verified";
+                    setOtpMessage(result.message, true);
+                } catch (error) {
+                    setOtpMessage(error.message || "OTP verification failed.", false);
+                } finally {
+                    verifyOtpButton.disabled = false;
+                    verifyOtpButton.textContent = "Verify OTP";
+                }
+            });
+
+            form.addEventListener("submit", function (event) {
+                validatePasswordStrength();
+                validatePasswordMatch();
+
+                if (!emailVerified) {
+                    event.preventDefault();
+                    setOtpMessage("Please verify your email before creating your account.", false);
+                    return;
+                }
+
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    form.reportValidity();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

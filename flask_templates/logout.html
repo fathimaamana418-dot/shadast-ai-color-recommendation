@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="You have successfully logged out of Shadast.">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Shadast | Colour Analysis</title>
+    <link rel="icon"
+          type="image/png"
+          href="{{ url_for('static', filename='image/Circular Rainbow Splash Swirl.png') }}?v=3">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .logout-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 40px 30px;
+            text-align: center;
+            background: #090909;
+            border: 1px solid #7430a0;
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(157, 35, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 18px;
+            color: #fff;
+        }
+
+        p {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #c9bfd1;
+            margin-bottom: 28px;
+        }
+
+        .home-button {
+            display: inline-block;
+            padding: 13px 30px;
+            background: linear-gradient(100deg, #9c1127, #650b68);
+            border: 1px solid #ed45ff;
+            border-radius: 12px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .home-button:hover {
+            box-shadow: 0 0 18px rgba(237, 69, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .home-button:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 4px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            margin-bottom: 0;
+            font-size: 12px;
+            color: #82758c;
+        }
+
+        @media (max-width: 480px) {
+            .logout-container {
+                padding: 34px 22px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="logout-container" aria-labelledby="logout-heading">
+        <h1 id="logout-heading">You've Logged Out!</h1>
+
+        <p>
+            Thank you for using Shadast AI Smart Shade Recommender.
+            We hope to see you again soon!
+        </p>
+
+        <a href="/" class="home-button">Go to Home</a>
+
+        <p class="footer">© 2026 Shadast</p>
+    </main>
+</body>
+</html>

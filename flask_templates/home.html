@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#000000">
+
+   <title>Shadast | Colour Analysis</title>
+
+
+
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='image/Circular Rainbow Splash Swirl.png') }}?v=20261120">
+
+
+
+    <style>
+
+        :root {
+
+            --page-bg: #000000;
+
+            --text: #f8f5ff;
+
+            --muted: #bdb4c9;
+
+            --red: #ff1744;
+
+            --red-hover: #e80c57;
+
+            --warmth: 0deg;
+
+            --vibrancy: 115%;
+
+            --settings-accent: #ed60ff;
+
+        }
+
+
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+
+        body {
+
+            margin: 0;
+
+            min-width: 320px;
+
+            min-height: 100vh;
+
+            color: var(--text);
+
+            background: #000000;
+
+            font-family: Arial, Helvetica, sans-serif;
+
+            font-weight: 600;
+
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        button, input { font: inherit; }
+
+        button, a { -webkit-tap-highlight-color: transparent; }
+
+
+
+        /* Premium navigation */
+
+        .topbar {
+
+            min-height: 84px;
+
+            width: 100%;
+
+            display: grid;
+
+            grid-template-columns: minmax(145px, 205px) minmax(0, 1fr) auto;
+
+            align-items: center;
+
+            gap: 22px;
+
+            padding: 10px clamp(18px, 3vw, 48px);
+
+            background: #000000;
+
+            border-bottom: 1px solid rgba(237, 96, 255, .24);
+
+            box-shadow: 0 8px 30px rgba(0,0,0,.32);
+
+            position: relative;
+
+            z-index: 20;
+
+            backdrop-filter: blur(16px);
+
+        }
+
+        .brand {
+
+            min-width: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: flex-start;
+
+            justify-content: center;
+
+        }
+
+        .brand img {
+
+            display: block;
+
+            width: 150px;
+
+            height: 47px;
+
+            object-fit: contain;
+
+            object-position: left center;
+
+            filter: drop-shadow(0 0 10px rgba(237,96,255,.18));
+
+        }
+
+        .brand-tagline {
+
+            margin: -2px 0 0 5px;
+
+            color: #d9d1e2;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+            letter-spacing: .35px;
+
+            white-space: nowrap;
+
+        }
+
+        .main-nav {
+
+            min-width: 0;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: clamp(8px, 1.35vw, 20px);
+
+        }
+
+        .main-nav a {
+
+            position: relative;
+
+            color: #f6efff;
+
+            font-size: 14px;
+
+            font-weight: 800;
+
+            letter-spacing: .1px;
+
+            white-space: nowrap;
+
+            padding: 12px 17px;
+
+            border: 1px solid rgba(194, 117, 214, .3);
+
+            border-radius: 999px;
+
+            background: linear-gradient(145deg, rgba(43, 25, 55, .76), rgba(15, 15, 25, .94));
+
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 5px 18px rgba(0,0,0,.24);
+
+            transition: color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease, background .2s ease;
+
+        }
+
+        .main-nav a:hover, .main-nav a:focus-visible {
+
+            color: #fff;
+
+            border-color: #ed60ff;
+
+            background: linear-gradient(120deg, rgba(128, 39, 139, .84), rgba(43, 48, 121, .9));
+
+            box-shadow: 0 0 22px rgba(237,96,255,.2), inset 0 1px 0 rgba(255,255,255,.12);
+
+            transform: translateY(-2px);
+
+            outline: none;
+
+        }
+
+        .header-actions { display:flex; align-items:center; justify-content:flex-end; gap:12px; }
+
+        .header-button {
+
+            min-width: 104px;
+
+            min-height: 43px;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 9px 20px;
+
+            border: 1px solid rgba(255,255,255,.5);
+
+            border-radius: 999px;
+
+            background: linear-gradient(135deg, #fff, #e6e1ed);
+
+            color: #bd123a;
+
+            font-size: 14px;
+
+            font-weight: 900;
+
+            letter-spacing: .15px;
+
+            white-space: nowrap;
+
+            box-shadow: 0 6px 18px rgba(0,0,0,.2);
+
+            transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+
+        }
+
+        .header-button:hover { transform: translateY(-2px); box-shadow: 0 9px 22px rgba(237,69,255,.18); filter: brightness(1.05); }
+
+        .header-button.secondary { color:#201829; }
+
+        .mobile-menu-button {
+
+            display:none;
+
+            width:44px; height:42px;
+
+            border:1px solid rgba(237,96,255,.42);
+
+            border-radius:13px;
+
+            background:linear-gradient(145deg,#21152b,#0c0c14);
+
+            color:#fff; font-size:23px; cursor:pointer;
+
+        }
+
+
+
+        /* Full-height hero: reduce empty black space and give the visuals room. */
+
+        .landing-stage {
+
+            position: relative;
+
+            isolation: isolate;
+
+            overflow: hidden;
+
+            width: min(100%, 1720px);
+
+            min-height: max(650px, calc(100svh - 84px));
+
+            margin: 0 auto;
+
+            padding: clamp(34px, 5vh, 64px) clamp(22px, 4vw, 64px);
+
+            display: grid;
+
+            grid-template-columns: minmax(0, 1fr) minmax(420px, 1.12fr) minmax(0, 1fr);
+
+            align-items: center;
+
+            gap: clamp(22px, 3vw, 52px);
+
+            background: #000000;
+
+        }
+
+        .landing-stage::before, .landing-stage::after {
+
+            content:""; position:absolute; z-index:-1; pointer-events:none; border-radius:50%; filter:blur(75px); opacity:0;
+
+        }
+
+        .landing-stage::before { width:280px; height:280px; left:5%; top:22%; background:rgba(0,185,255,.12); }
+
+        .landing-stage::after { width:300px; height:300px; right:5%; top:20%; background:rgba(237,69,255,.13); }
+
+        .visual-column { min-width:0; display:flex; align-items:center; justify-content:center; }
+
+        .wheel-wrap {
+
+            width: clamp(270px, 27vw, 430px);
+
+            aspect-ratio:1; height:auto; display:block; object-fit:contain;
+
+            filter: hue-rotate(var(--warmth)) saturate(var(--vibrancy)) drop-shadow(0 14px 38px rgba(0,174,255,.14));
+
+            transition:filter .18s ease, transform .25s ease;
+
+        }
+
+        .wheel-wrap:hover, .modules-art:hover { transform:scale(1.035); }
+
+        .centre-panel {
+
+            min-width:0; width:100%; max-width:600px; margin:0 auto;
+
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+
+            padding:10px 0;
+
+        }
+
+        .centre-logo {
+
+            display:block; width:min(100%, 480px); height:clamp(130px, 16vw, 190px);
+
+            object-fit:contain; margin:0 auto 5px;
+
+            filter:drop-shadow(0 8px 26px rgba(255,119,43,.12));
+
+        }
+
+        .hero-tagline {
+
+            margin:0 0 27px; color:#d9cfe5; text-align:center;
+
+            font-size:clamp(14px, 1.1vw, 17px); font-weight:700;
+
+            letter-spacing:1.5px; text-transform:uppercase;
+
+        }
+
+        .centre-actions { width:min(100%, 520px); display:flex; flex-direction:column; gap:14px; }
+
+        .cta-button {
+
+            position:relative;
+
+            min-height:62px; width:100%;
+
+            display:flex; align-items:center; justify-content:center; gap:13px;
+
+            padding:13px 22px;
+
+            border:1px solid rgba(255,255,255,.66);
+
+            border-radius:999px;
+
+            color:#16121a;
+
+            background:linear-gradient(135deg,#fff,#e9e5ef);
+
+            font-family:Arial, Helvetica, sans-serif;
+
+            font-size:18px; font-weight:900; letter-spacing:.12px;
+
+            text-align:center; cursor:pointer;
+
+            box-shadow:0 9px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.9);
+
+            transition:background .2s ease, transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+
+        }
+
+        .cta-button:hover {
+
+            background:#fff; transform:translateY(-3px);
+
+            box-shadow:0 13px 30px rgba(255,255,255,.12), 0 0 22px rgba(237,96,255,.16);
+
+        }
+
+        .cta-button.primary {
+
+            color:#fff; border-color:#ff456a;
+
+            background:linear-gradient(105deg,#ff173d 0%,#f00068 54%,#bd2ac4 100%);
+
+            box-shadow:0 10px 28px rgba(255,17,82,.27), inset 0 1px 0 rgba(255,255,255,.22);
+
+        }
+
+        .cta-button.primary:hover { background:linear-gradient(105deg,#ff3158,#f21b83,#d044d5); box-shadow:0 14px 34px rgba(255,17,110,.34); }
+
+        .cta-button.outline {
+
+            color:#fff; border-color:rgba(237,96,255,.55);
+
+            background:linear-gradient(135deg,rgba(42,27,54,.96),rgba(17,18,32,.96));
+
+            box-shadow:0 9px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.07);
+
+        }
+
+        .cta-button.outline:hover { border-color:#ed60ff; background:linear-gradient(135deg,#48204f,#20204b); }
+
+        .google-mark { width:23px; height:23px; flex:0 0 23px; display:inline-block; }
+
+        .adjustment-panel {
+
+            width:min(100%, 520px); min-height:94px;
+
+            display:grid; grid-template-columns:1fr 1fr; gap:22px;
+
+            margin-top:22px; padding:15px 18px 13px;
+
+            background:linear-gradient(120deg,rgba(30,27,38,.94),rgba(24,24,34,.96));
+
+            border:1px solid rgba(237,96,255,.3); border-radius:17px;
+
+            box-shadow:0 13px 35px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.07);
+
+            backdrop-filter:blur(12px);
+
+        }
+
+        .adjustment-control { min-width:0; }
+
+        .adjustment-heading { display:flex; align-items:center; gap:9px; margin-bottom:9px; color:#f7efff; font-size:16px; font-weight:900; white-space:nowrap; }
+
+        .sun-icon { color:#ffcf55; font-family:Arial,sans-serif; font-size:23px; line-height:1; }
+
+        .vibrancy-icon { width:19px; height:19px; display:inline-block; border-radius:50%; background:conic-gradient(#fc3d2e,#f4dc26,#32d66b,#20b9f3,#6135e8,#ed39ba,#fc3d2e); box-shadow:0 0 10px rgba(255,255,255,.12); }
+
+        .adjustment-control input[type="range"] { width:100%; height:19px; display:block; margin:0; background:transparent; cursor:pointer; accent-color:#d7d2df; }
+
+        .adjustment-control input[type="range"]::-webkit-slider-runnable-track { height:6px; border-radius:8px; background:linear-gradient(90deg,#78717f,#dedbe5 65%,#f725d2); }
+
+        .adjustment-control input[type="range"]::-moz-range-track { height:6px; border-radius:8px; background:linear-gradient(90deg,#78717f,#dedbe5 65%,#f725d2); }
+
+        .adjustment-control input[type="range"]::-webkit-slider-thumb { width:18px; height:18px; margin-top:-6px; border:2px solid #f1eaf7; border-radius:50%; background:#c9c3d2; -webkit-appearance:none; appearance:none; }
+
+        .adjustment-control input[type="range"]::-moz-range-thumb { width:17px; height:17px; border:2px solid #f1eaf7; border-radius:50%; background:#c9c3d2; }
+
+        .slider-value { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+
+        .modules-art {
+
+            width:clamp(265px,26vw,410px); aspect-ratio:1; display:block; object-fit:contain;
+
+            filter:hue-rotate(var(--warmth)) saturate(var(--vibrancy)) drop-shadow(0 12px 34px rgba(238,54,255,.16));
+
+            transition:filter .18s ease, transform .25s ease;
+
+        }
+
+
+
+        /* Rich, colourful feature and information sections. */
+
+        .details-section {
+
+            position:relative; overflow:hidden;
+
+            padding:76px max(22px,6vw) 82px;
+
+            border-top:1px solid rgba(237,96,255,.22);
+
+            background:#000000;
+
+        }
+
+        .details-section:nth-of-type(odd) { background:#000000; }
+
+        .details-inner { width:min(1180px,100%); margin:0 auto; position:relative; z-index:1; }
+
+        .section-kicker {
+
+            display:table; margin:0 auto 14px; padding:8px 16px;
+
+            border:1px solid rgba(237,96,255,.58); border-radius:999px;
+
+            color:#f4b1ff; background:rgba(105,35,125,.22);
+
+            font-size:12px; font-weight:900; letter-spacing:1.5px; text-transform:uppercase;
+
+            box-shadow:0 0 20px rgba(237,96,255,.08);
+
+        }
+
+        .details-heading { margin:0 0 13px; color:#fff; font-size:clamp(30px,3.7vw,44px); font-weight:900; letter-spacing:-.8px; text-align:center; text-shadow:0 0 24px rgba(237,96,255,.2); }
+
+        .details-intro { max-width:760px; margin:0 auto 38px; color:#d0c8d9; font-size:16px; font-weight:500; line-height:1.8; text-align:center; }
+
+        .details-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:21px; }
+
+        .details-card {
+
+            --card-accent:#ed60ff; min-width:0; min-height:205px; padding:29px 25px;
+
+            border:1px solid color-mix(in srgb,var(--card-accent) 57%,#28222f); border-radius:22px;
+
+            background:linear-gradient(145deg,color-mix(in srgb,var(--card-accent) 18%,#101014),rgba(11,11,17,.97) 72%);
+
+            box-shadow:0 14px 35px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06);
+
+            transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+
+        }
+
+        .details-card:nth-child(3n+2) { --card-accent:#ff4f91; }
+
+        .details-card:nth-child(3n) { --card-accent:#56a8ff; }
+
+        .details-card:hover { transform:translateY(-7px); border-color:var(--card-accent); box-shadow:0 17px 38px color-mix(in srgb,var(--card-accent) 19%,transparent); }
+
+        .details-card h3 { margin:0 0 13px; color:#fff; font-size:20px; font-weight:900; }
+
+        .details-card p { margin:0; color:#d0cad7; font-size:14px; font-weight:500; line-height:1.8; }
+
+        .details-card a { display:inline-flex; align-items:center; gap:7px; margin-top:19px; color:var(--card-accent); font-size:14px; font-weight:900; }
+
+        .details-card a:hover { color:#fff; text-decoration:underline; text-underline-offset:4px; }
+
+        .details-card:target { border-color:var(--settings-accent); box-shadow:0 0 24px rgba(237,96,255,.22); }
+
+        .module-card { min-height:220px; }
+
+        .module-icon { width:48px; height:48px; display:grid; place-items:center; margin-bottom:17px; border-radius:15px; color:#fff; background:linear-gradient(135deg,var(--card-accent),#6c38b8); box-shadow:0 0 20px color-mix(in srgb,var(--card-accent) 37%,transparent); font-size:23px; font-weight:900; }
+
+        .about-layout { display:grid; grid-template-columns:minmax(190px,.7fr) minmax(0,1.3fr); align-items:center; gap:42px; max-width:980px; margin:0 auto; padding:34px; border:1px solid #56345f; border-radius:27px; background:#050505; box-shadow:0 18px 45px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06); }
+
+        .about-logo { display:block; width:min(100%,280px); aspect-ratio:1; margin:auto; object-fit:contain; filter:drop-shadow(0 0 24px rgba(237,96,255,.28)); }
+
+        .about-copy h3 { margin:0 0 14px; color:#fff; font-size:25px; font-weight:900; }
+
+        .about-copy p { margin:0 0 14px; color:#d3cbdc; font-size:15px; line-height:1.85; }
+
+        .contact-actions { display:flex; justify-content:center; gap:15px; flex-wrap:wrap; }
+
+        .contact-actions .header-button { min-height:48px; min-width:140px; border:1px solid #ed60ff; background:linear-gradient(110deg,#ed45ff,#7138c9); color:#fff; font-size:15px; }
+
+        .contact-actions .header-button.secondary { background:linear-gradient(110deg,#ff4f91,#a92b67); color:#fff; border-color:#ff4f91; }
+
+        .site-footer { padding:23px 20px 26px; border-top:1px solid #30243a; color:#a59baa; background:#000000; font-size:13px; text-align:center; }
+
+        .site-footer a { color:#e8d9f1; text-decoration:underline; }
+
+
+
+        @media (max-width:1180px) {
+
+            .topbar { grid-template-columns:150px minmax(0,1fr) auto; gap:12px; padding-left:16px; padding-right:16px; }
+
+            .brand img { width:132px; height:43px; }
+
+            .main-nav { gap:7px; }
+
+            .main-nav a { padding:10px 11px; font-size:12px; }
+
+            .header-button { min-width:82px; min-height:40px; padding:8px 13px; font-size:12px; }
+
+            .landing-stage { grid-template-columns:minmax(0,.9fr) minmax(360px,1.18fr) minmax(0,.9fr); gap:17px; padding-left:20px; padding-right:20px; }
+
+            .wheel-wrap { width:clamp(235px,26vw,330px); }
+
+            .modules-art { width:clamp(230px,25vw,320px); }
+
+            .centre-logo { height:145px; }
+
+            .cta-button { min-height:56px; font-size:16px; }
+
+        }
+
+        @media (max-width:920px) {
+
+            .topbar { grid-template-columns:1fr auto auto; min-height:76px; }
+
+            .brand img { width:138px; height:43px; }
+
+            .mobile-menu-button { display:inline-grid; place-items:center; grid-column:3; grid-row:1; }
+
+            .header-actions { grid-column:2; grid-row:1; }
+
+            .main-nav { display:none; position:absolute; top:calc(100% + 1px); left:0; right:0; padding:18px; flex-wrap:wrap; justify-content:center; gap:11px 13px; border-bottom:1px solid #4a3136; background:#000000; }
+
+            .main-nav.open { display:flex; }
+
+            .main-nav a { font-size:13px; padding:10px 14px; }
+
+            .landing-stage { min-height:690px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 22px; padding:35px 20px 42px; }
+
+            .centre-panel { grid-column:1/-1; grid-row:1; max-width:590px; }
+
+            .centre-logo { width:min(100%,440px); height:150px; }
+
+            .hero-tagline { margin-bottom:21px; }
+
+            .visual-column.left-visual { grid-column:1; grid-row:2; }
+
+            .visual-column.right-visual { grid-column:2; grid-row:2; }
+
+            .wheel-wrap,.modules-art { width:min(100%,300px); }
+
+        }
+
+        @media (max-width:620px) {
+
+            .topbar { min-height:70px; padding:7px 12px; gap:7px; }
+
+            .brand img { width:118px; height:38px; }
+
+            .brand-tagline { font-size:7px; }
+
+            .header-actions { gap:6px; }
+
+            .header-button { min-width:67px; min-height:36px; padding:6px 10px; font-size:11px; }
+
+            .mobile-menu-button { width:39px; height:37px; font-size:20px; }
+
+            .landing-stage { min-height:auto; grid-template-columns:1fr 1fr; gap:18px 10px; padding:30px 14px 38px; }
+
+            .centre-panel { grid-column:1/-1; grid-row:1; }
+
+            .centre-logo { width:min(94%,365px); height:116px; margin-bottom:2px; }
+
+            .hero-tagline { margin:0 0 19px; font-size:11px; letter-spacing:1px; }
+
+            .centre-actions { width:min(100%,480px); gap:11px; }
+
+            .cta-button { min-height:54px; padding:11px 14px; font-size:15px; }
+
+            .adjustment-panel { grid-template-columns:1fr; gap:13px; margin-top:16px; padding:14px 15px; }
+
+            .adjustment-heading { margin-bottom:6px; font-size:14px; }
+
+            .visual-column.left-visual { grid-column:1; grid-row:2; }
+
+            .visual-column.right-visual { grid-column:2; grid-row:2; }
+
+            .wheel-wrap,.modules-art { width:min(100%,190px); }
+
+            .details-section { padding:48px 17px 54px; }
+
+            .details-grid { grid-template-columns:1fr; gap:15px; }
+
+            .details-card { min-height:0; padding:23px 20px; }
+
+            .details-heading { font-size:30px; }
+
+            .details-intro { font-size:14px; margin-bottom:27px; }
+
+            .about-layout { grid-template-columns:1fr; gap:16px; padding:22px 18px; text-align:center; }
+
+            .about-logo { width:min(65%,205px); }
+
+            .about-copy h3 { font-size:21px; }
+
+            .about-copy p { font-size:14px; }
+
+        }
+
+        @media (max-width:360px) {
+
+            .brand img { width:103px; }
+
+            .header-button { min-width:58px; padding:6px 8px; }
+
+            .centre-logo { height:98px; }
+
+            .cta-button { min-height:49px; font-size:14px; }
+
+            .wheel-wrap,.modules-art { width:145px; }
+
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+
+            html { scroll-behavior:auto; }
+
+            *,*::before,*::after { transition-duration:.01ms !important; }
+
+        }
+
+    </style>
+
+</head>
+
+<body data-authenticated="{{ 'true' if session.get('user_id') else 'false' }}">
+
+    {% set is_logged_in = session.get('user_id') %}
+
+
+
+    <header class="topbar">
+
+        <a class="brand" href="{{ url_for('home') }}" aria-label="Shadast home">
+
+            <img src="{{ url_for('static', filename='image/shadast-logo.png') }}" alt="Shadast">
+
+            <span class="brand-tagline">Smart Colors, Smarter You</span>
+
+        </a>
+
+
+
+        <nav class="main-nav" id="mainNavigation" aria-label="Main navigation">
+
+            <a href="#home">Home</a>
+
+            <a href="#features">Features</a>
+
+            <a href="#modules">Modules</a>
+
+            <a href="#how-it-works">How it Work</a>
+
+            <a href="#about">About</a>
+
+            <a href="#contact">Contact</a>
+
+        </nav>
+
+
+
+        <div class="header-actions">
+
+            {% if is_logged_in %}
+
+                <a class="header-button" href="{{ url_for('profile') }}" id="headerProfileLink">Profile</a>
+
+                <a class="header-button secondary" href="{{ url_for('logout') }}">Logout</a>
+
+            {% else %}
+
+                <a class="header-button" href="{{ url_for('register') }}">Register</a>
+
+                <a class="header-button secondary" href="{{ url_for('login') }}">Login</a>
+
+            {% endif %}
+
+        </div>
+
+
+
+        <button class="mobile-menu-button" id="mobileMenuButton" type="button"
+
+                aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainNavigation">☰</button>
+
+    </header>
+
+
+
+    <main>
+
+        <section class="landing-stage" id="home" aria-label="Welcome to Shadast">
+
+            <div class="visual-column left-visual">
+
+                <img class="wheel-wrap" id="wheelVisual"
+
+                     src="{{ url_for('static', filename='image/rainbow-swirl.png') }}"
+
+                     alt="Shadast colour wheel showing the full colour spectrum">
+
+            </div>
+
+
+
+            <section class="centre-panel" aria-label="Shadast account options">
+
+                <img class="centre-logo" src="{{ url_for('static', filename='image/shadast-logo.png') }}" alt="Shadast Smart Colour Recommender">
+
+                <p class="hero-tagline">Smart shade recommender · Discover colours with confidence</p>
+
+
+
+                <div class="centre-actions">
+
+                    {% if is_logged_in %}
+
+                        <a class="cta-button primary" href="{{ url_for('dashboard') }}">Continue to my workspace</a>
+
+                        <a class="cta-button" href="{{ url_for('colour_analysis') }}">Explore colour analysis</a>
+
+                        <a class="cta-button" href="{{ url_for('upload_image') }}">Upload an image</a>
+
+                    {% else %}
+
+                        <a class="cta-button primary" href="{{ url_for('register') }}">Continue With email</a>
+
+                        <button class="cta-button" type="button" id="googleSignInButton">
+
+                            <svg class="google-mark" viewBox="0 0 48 48" role="img" aria-label="Google">
+
+                                <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.9 6-15z"/>
+
+                                <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.4-4.9l-6.7-5.1c-1.8 1.2-4 1.9-6.7 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.3A20 20 0 0 0 24 44z"/>
+
+                                <path fill="#FBBC05" d="M12.8 27.7a12 12 0 0 1 0-7.4V15H5.9a20 20 0 0 0 0 18z"/>
+
+                                <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.9 15l6.9 5.3c1.6-4.7 6-8.2 11.2-8.2z"/>
+
+                            </svg>
+
+                            Continue with Google
+
+                        </button>
+
+                        <a class="cta-button outline" href="{{ url_for('login') }}">I already have an account</a>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <div class="adjustment-panel" aria-label="Colour preview adjustments">
+
+                    <div class="adjustment-control">
+
+                        <label class="adjustment-heading" for="warmthSlider">
+
+                            <span class="sun-icon" aria-hidden="true">☼</span> Warmth
+
+                        </label>
+
+                        <input id="warmthSlider" type="range" min="-30" max="30" step="1" value="0"
+
+                               aria-label="Adjust colour warmth" aria-valuetext="Neutral warmth">
+
+                        <span class="slider-value" id="warmthValue">Neutral</span>
+
+                    </div>
+
+                    <div class="adjustment-control">
+
+                        <label class="adjustment-heading" for="vibrancySlider">
+
+                            <span class="vibrancy-icon" aria-hidden="true"></span> Vibrancy
+
+                        </label>
+
+                        <input id="vibrancySlider" type="range" min="70" max="160" step="5" value="115"
+
+                               aria-label="Adjust colour vibrancy" aria-valuetext="115 percent vibrancy">
+
+                        <span class="slider-value" id="vibrancyValue">115%</span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <div class="visual-column right-visual">
+
+                <img class="modules-art" id="modulesArtwork"
+
+                     src="{{ url_for('static', filename='image/colour-modules.png') }}"
+
+                     alt="Shadast modules for professional clothing, fashion, home décor, digital design, makeup and events">
+
+            </div>
+
+        </section>
+
+
+
+        <section class="details-section" id="features">
+
+            <div class="details-inner">
+
+                <span class="section-kicker">Discover Shadast</span>
+
+                <h2 class="details-heading">Powerful Colour Features</h2>
+
+                <p class="details-intro">Everything you need to explore colour, discover combinations and keep your favourite palettes together.</p>
+
+                <div class="details-grid">
+
+                    <article class="details-card">
+
+                        <h3>Colour Analysis</h3>
+
+                        <p>Explore colour harmonies and combinations with the colour wheel, including complementary, analogous and triadic palettes.</p>
+
+                        <a href="{{ url_for('colour_analysis') }}">Explore colour analysis →</a>
+
+                    </article>
+
+                    <article class="details-card">
+
+                        <h3>Image Colour Detection</h3>
+
+                        <p>Upload an image to identify its dominant colour and discover contrasting colour choices.</p>
+
+                        {% if is_logged_in %}
+
+                            <a href="{{ url_for('upload_image') }}">Upload an image →</a>
+
+                        {% else %}
+
+                            <a href="{{ url_for('login') }}">Login to upload →</a>
+
+                        {% endif %}
+
+                    </article>
+
+                    <article class="details-card">
+
+                        <h3>Saved Palettes</h3>
+
+                        <p>Save your favourite colour palettes, revisit them later and keep your colour ideas organised.</p>
+
+                        {% if is_logged_in %}
+
+                            <a href="{{ url_for('saved_palettes') }}">View saved palettes →</a>
+
+                        {% else %}
+
+                            <a href="{{ url_for('register') }}">Create an account →</a>
+
+                        {% endif %}
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <section class="details-section" id="modules">
+
+            <div class="details-inner">
+
+                <span class="section-kicker">Explore by category</span>
+
+                <h2 class="details-heading">Shadast Modules</h2>
+
+                <p class="details-intro">Explore colour inspiration across different areas of everyday life and creative work.</p>
+
+                <div class="details-grid">
+
+                    <article class="details-card module-card"><div class="module-icon">✦</div><h3>Personal Style</h3><p>Discover shades and combinations for clothing, fashion and personal styling.</p></article>
+
+                    <article class="details-card module-card"><div class="module-icon">⌂</div><h3>Home & Living</h3><p>Explore colour ideas for rooms, interiors and home decoration.</p></article>
+
+                    <article class="details-card module-card"><div class="module-icon">▧</div><h3>Digital Design</h3><p>Build balanced palettes for digital layouts, graphics and creative projects.</p></article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <section class="details-section" id="how-it-works">
+
+            <div class="details-inner">
+
+                <h2 class="details-heading">How it Works</h2>
+
+                <p class="details-intro">Start with a colour or an image, explore the suggested combinations, then save the palettes you want to use again.</p>
+
+                <div class="details-grid">
+
+                    <article class="details-card"><h3>1. Choose</h3><p>Select a colour from the colour wheel or upload an image to begin.</p></article>
+
+                    <article class="details-card"><h3>2. Explore</h3><p>Review colour combinations and compare different palette ideas.</p></article>
+
+                    <article class="details-card"><h3>3. Save</h3><p>Keep the palettes you like in your Shadast account.</p></article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <section class="details-section" id="about">
+
+            <div class="details-inner">
+
+                <span class="section-kicker">Our story</span>
+
+                <h2 class="details-heading">About Shadast</h2>
+
+                <p class="details-intro">A smarter and more inspiring way to discover the colours that work beautifully together.</p>
+
+                <div class="about-layout">
+
+                    <img class="about-logo" src="{{ url_for('static', filename='image/rainbow-swirl.png') }}" alt="Shadast rainbow swirl colour wheel logo">
+
+                    <div class="about-copy">
+
+                        <h3>Smart Colors, Smarter You</h3>
+
+                        <p>Shadast is a smart shade recommender designed to make colour exploration easier and more creative. It helps users analyse colours, explore harmonious combinations and build palettes for personal and creative projects.</p>
+
+                        <p>From a single shade to a complete image, Shadast brings colour inspiration into one simple workspace.</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <section class="details-section" id="contact">
+
+            <div class="details-inner">
+
+                <span class="section-kicker">Get started</span>
+
+                <h2 class="details-heading">Start Your Colour Journey</h2>
+
+                <p class="details-intro">Create an account to save palettes and access your Shadast workspace.</p>
+
+                <div class="contact-actions">
+
+                    {% if is_logged_in %}
+
+                        <a class="header-button" href="{{ url_for('dashboard') }}">Open Dashboard</a>
+
+                    {% else %}
+
+                        <a class="header-button" href="{{ url_for('register') }}">Register</a>
+
+                        <a class="header-button secondary" href="{{ url_for('login') }}">Login</a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+
+    <footer class="site-footer">© 2026 Shadast · Smart Colors, Smarter You</footer>
+
+
+
+    <script>
+
+        "use strict";
+
+
+
+        const IS_AUTHENTICATED = document.body.dataset.authenticated === "true";
+
+
+
+        const menuButton = document.getElementById("mobileMenuButton");
+
+        const navigation = document.getElementById("mainNavigation");
+
+
+
+        if (menuButton && navigation) {
+
+            menuButton.addEventListener("click", () => {
+
+                const isOpen = navigation.classList.toggle("open");
+
+                menuButton.setAttribute("aria-expanded", String(isOpen));
+
+            });
+
+
+
+            navigation.querySelectorAll("a").forEach(link => {
+
+                link.addEventListener("click", () => {
+
+                    navigation.classList.remove("open");
+
+                    menuButton.setAttribute("aria-expanded", "false");
+
+                });
+
+            });
+
+
+
+            document.addEventListener("click", event => {
+
+                if (!navigation.contains(event.target) && !menuButton.contains(event.target)) {
+
+                    navigation.classList.remove("open");
+
+                    menuButton.setAttribute("aria-expanded", "false");
+
+                }
+
+            });
+
+        }
+
+
+
+        /* Warmth and vibrancy preview controls. */
+
+        const warmthSlider = document.getElementById("warmthSlider");
+
+        const vibrancySlider = document.getElementById("vibrancySlider");
+
+        const warmthValue = document.getElementById("warmthValue");
+
+        const vibrancyValue = document.getElementById("vibrancyValue");
+
+
+
+        function updateColourPreview() {
+
+            const warmth = Number(warmthSlider.value);
+
+            const vibrancy = Number(vibrancySlider.value);
+
+            document.documentElement.style.setProperty("--warmth", warmth + "deg");
+
+            document.documentElement.style.setProperty("--vibrancy", vibrancy + "%");
+
+
+
+            const warmthText = warmth === 0 ? "Neutral" : warmth > 0 ? "Warmer" : "Cooler";
+
+            warmthValue.textContent = warmthText;
+
+            warmthSlider.setAttribute("aria-valuetext", warmthText + " colour tone");
+
+            vibrancyValue.textContent = vibrancy + "%";
+
+            vibrancySlider.setAttribute("aria-valuetext", vibrancy + " percent vibrancy");
+
+        }
+
+
+
+        warmthSlider.addEventListener("input", updateColourPreview);
+
+        vibrancySlider.addEventListener("input", updateColourPreview);
+
+        updateColourPreview();
+
+
+
+        const googleButton = document.getElementById("googleSignInButton");
+
+        if (googleButton) {
+
+            googleButton.addEventListener("click", () => {
+
+                alert("Google sign-in is not connected yet. Please continue with email or log in.");
+
+            });
+
+        }
+
+
+
+        /* Keep the signed-in header profile in sync with the rest of Shadast. */
+
+        if (IS_AUTHENTICATED) {
+
+            const headerProfileLink = document.getElementById("headerProfileLink");
+
+
+
+            function applyProfile(profile) {
+
+                if (!profile || typeof profile !== "object") return;
+
+
+
+                const firstName = typeof profile.firstName === "string" ? profile.firstName.trim() : "";
+
+                const lastName = typeof profile.lastName === "string" ? profile.lastName.trim() : "";
+
+                const displayName = [firstName, lastName].filter(Boolean).join(" ");
+
+                if (headerProfileLink && displayName) {
+
+                    headerProfileLink.textContent = displayName;
+
+                    headerProfileLink.setAttribute("aria-label", "Profile for " + displayName);
+
+                }
+
+            }
+
+
+
+            async function loadSharedProfile() {
+
+                try {
+
+                    const response = await fetch("/api/profile", {
+
+                        method: "GET",
+
+                        credentials: "same-origin",
+
+                        headers: { "Accept": "application/json" },
+
+                        cache: "no-store"
+
+                    });
+
+                    const profile = await response.json();
+
+                    if (!response.ok) throw new Error(profile.error || "Could not load profile.");
+
+                    applyProfile(profile);
+
+                    window.dispatchEvent(new CustomEvent("shadast:profile-loaded", { detail: profile }));
+
+                } catch (error) {
+
+                    console.error("Home profile sync failed:", error);
+
+                }
+
+            }
+
+
+
+            async function loadSharedSettings() {
+
+                try {
+
+                    const response = await fetch("/api/settings", {
+
+                        method: "GET",
+
+                        credentials: "same-origin",
+
+                        headers: { "Accept": "application/json" },
+
+                        cache: "no-store"
+
+                    });
+
+                    const settings = await response.json();
+
+                    if (!response.ok) throw new Error(settings.error || "Could not load settings.");
+
+                    window.shadastSettings = settings;
+
+                    const allowedColours = ["#ed60ff", "#ff4f91", "#56a8ff", "#4ee0a0"];
+
+                    if (allowedColours.includes(String(settings.accentColor).toLowerCase())) {
+
+                        document.documentElement.style.setProperty("--settings-accent", settings.accentColor.toLowerCase());
+
+                    }
+
+                    window.dispatchEvent(new CustomEvent("shadast:settings-updated", { detail: settings }));
+
+                } catch (error) {
+
+                    console.error("Home settings sync failed:", error);
+
+                }
+
+            }
+
+
+
+            if ("BroadcastChannel" in window) {
+
+                try {
+
+                    const profileChannel = new BroadcastChannel("shadast-profile-sync");
+
+                    profileChannel.addEventListener("message", event => {
+
+                        if (event.data && event.data.type === "profile-updated") {
+
+                            applyProfile(event.data.profile);
+
+                            loadSharedProfile();
+
+                        }
+
+                    });
+
+
+
+                    const settingsChannel = new BroadcastChannel("shadast-settings-sync");
+
+                    settingsChannel.addEventListener("message", event => {
+
+                        if (event.data && event.data.type === "settings-updated") loadSharedSettings();
+
+                    });
+
+                } catch (error) {
+
+                    console.warn("Home sync channels unavailable:", error);
+
+                }
+
+            }
+
+
+
+            window.addEventListener("shadast:profile-updated", event => {
+
+                applyProfile(event.detail);
+
+                loadSharedProfile();
+
+            });
+
+            window.addEventListener("shadast:settings-refresh-requested", loadSharedSettings);
+
+            window.addEventListener("pageshow", event => {
+
+                if (event.persisted) {
+
+                    loadSharedProfile();
+
+                    loadSharedSettings();
+
+                }
+
+            });
+
+            document.addEventListener("visibilitychange", () => {
+
+                if (document.visibilityState === "visible") {
+
+                    loadSharedProfile();
+
+                    loadSharedSettings();
+
+                }
+
+            });
+
+
+
+            loadSharedProfile();
+
+            loadSharedSettings();
+
+        }
+
+    </script>
+
+</body>
+
+</html>

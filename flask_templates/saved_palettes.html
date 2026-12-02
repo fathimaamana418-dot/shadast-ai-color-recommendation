@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shadast | Colour Analysis</title>
+<link rel="icon" type="image/png"
+      href="{{ url_for('static', filename='image/Circular Rainbow Splash Swirl.png') }}?v=20261120">
+
+<style>
+:root {
+    --bg: #030303;
+    --panel: #080808;
+    --purple: #a000ff;
+    --pink: #ff16dc;
+    --cyan: #00d9ff;
+    --text: #f7f5fa;
+    --muted: #c8c5d0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+/* HEADER */
+
+.topbar {
+    height: 84px;
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    padding: 0 28px 0 18px;
+    background: #030303;
+    border-bottom: 1px solid #493053;
+}
+
+.menu-button {
+    width: 36px;
+    height: 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    padding: 5px 2px;
+    flex-shrink: 0;
+}
+
+.menu-button span {
+    width: 25px;
+    height: 3px;
+    background: #f7f7f7;
+    border-radius: 3px;
+}
+
+.brand {
+    width: 245px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.brand img {
+    width: 215px;
+    height: 65px;
+    object-fit: contain;
+}
+
+.header-spacer { flex: 1; min-width: 10px; }
+
+.search-box {
+    width: min(355px, 28vw);
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 15px;
+    border: 1px solid #bd00ff;
+    border-radius: 28px;
+    background: #050505;
+}
+
+.search-box svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.search-box input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    color: white;
+    background: transparent;
+    font-size: 15px;
+}
+
+.search-box input::placeholder { color: #aaa5b2; }
+
+.notification-button {
+    width: 38px;
+    height: 42px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: none;
+    color: white;
+}
+
+.notification-button svg { width: 28px; height: 28px; }
+
+.notification-dot {
+    width: 9px;
+    height: 9px;
+    position: absolute;
+    top: 5px;
+    right: 4px;
+    border-radius: 50%;
+    background: #ff1744;
+}
+
+.header-profile {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    flex-shrink: 0;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #8b00ff, #ff16cf);
+    color: #ffe8ff;
+    flex-shrink: 0;
+}
+
+.avatar.small { width: 48px; height: 48px; }
+.avatar svg { width: 75%; height: 75%; }
+.header-profile-name { font-size: 16px; font-weight: 600; }
+.chevron { width: 18px; height: 18px; }
+
+/* ACCOUNT SWITCHER */
+.account-menu-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+button.header-profile {
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.header-profile:focus-visible {
+    outline: 2px solid #ed60ff;
+    outline-offset: 5px;
+    border-radius: 8px;
+}
+
+.account-dropdown {
+    position: absolute;
+    top: calc(100% + 13px);
+    right: 0;
+    z-index: 50;
+    width: 255px;
+    padding: 9px;
+    border: 1px solid #8734ae;
+    border-radius: 15px;
+    background: #0b080e;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .55), 0 0 16px rgba(160, 0, 255, .13);
+}
+
+.account-dropdown[hidden] { display: none; }
+
+.account-dropdown-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 11px 14px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #38223f;
+}
+
+.account-dropdown-identity strong {
+    color: #fff;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.account-dropdown-identity span {
+    color: #bdb3c5;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.account-dropdown-link {
+    min-height: 43px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    color: #f4edf8;
+    font-size: 14px;
+    transition: background .18s ease, color .18s ease;
+}
+
+.account-dropdown-link > span {
+    width: 20px;
+    color: #ed60ff;
+    font-size: 19px;
+    text-align: center;
+}
+
+.account-dropdown-link:hover,
+.account-dropdown-link:focus-visible {
+    outline: none;
+    color: #fff;
+    background: #24102e;
+}
+
+.switch-account-link { color: #ffc4d1; }
+.switch-account-link > span { color: #ff6c98; }
+
+
+/* SIDEBAR — ORIGINAL ICON COLOURS AND SIZES PRESERVED */
+
+.sidebar {
+    width: 254px;
+    position: fixed;
+    top: 84px;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 15px 18px;
+    background: #030303;
+    border-right: 1px solid #7430a0;
+    transition: transform .25s ease;
+    overflow-y: auto;
+}
+
+.side-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.nav-link {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 21px;
+    padding: 0 17px;
+    color: #f5f1f8;
+    font-size: 17px;
+    border: 1px solid transparent;
+    border-radius: 15px;
+    transition: .2s ease;
+}
+
+.nav-link svg {
+    width: 29px;
+    height: 29px;
+    flex-shrink: 0;
+    color: #ed60ff;
+    stroke-width: 2.5;
+}
+
+.nav-link:hover {
+    background: #16091d;
+    border-color: #8f20ff;
+}
+
+.nav-link.active {
+    background: linear-gradient(100deg, #9c1127, #3b0612);
+    border-color: #ff1744;
+    box-shadow: 0 0 12px rgba(255,23,68,.17);
+}
+
+.nav-link.active svg { color: #fff; }
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid #573264;
+}
+
+.logout-link {
+    min-height: 53px;
+    display: flex;
+    align-items: center;
+    gap: 19px;
+    padding: 0 11px;
+    color: #f3f0f7;
+    font-size: 17px;
+}
+
+.logout-link svg {
+    width: 29px;
+    height: 29px;
+    color: #d943ff;
+}
+
+/* MAIN CONTENT */
+
+.main-content {
+    margin-left: 254px;
+    padding: 104px 20px 30px;
+    min-width: 0;
+}
+
+/* BANNER */
+
+.analysis-banner {
+    height: 280px;
+    min-height: 280px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 32px 40px;
+    margin-bottom: 20px;
+    border: 1px solid #bd00ff;
+    border-radius: 24px;
+    background: radial-gradient(
+        ellipse at 65% 55%,
+        #21002b 0%,
+        #09040c 45%,
+        #030303 78%
+    );
+}
+
+.banner-text {
+    position: relative;
+    z-index: 2;
+    width: 62%;
+    max-width: 62%;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-right: 24px;
+    background: linear-gradient(
+        90deg,
+        #08000b 0%,
+        rgba(8,0,11,.96) 52%,
+        rgba(8,0,11,.55) 82%,
+        transparent 100%
+    );
+}
+
+.banner-text h1 {
+    font-size: clamp(30px, 3vw, 46px);
+    margin: 0 0 15px;
+    line-height: 1.15;
+}
+
+.gradient-text { color: #dc19ff; }
+
+.banner-text p {
+    font-size: 18px;
+    line-height: 1.6;
+    max-width: 620px;
+    margin: 0;
+}
+
+.banner-art {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    width: 55%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+/* SUMMARY CARDS */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    padding: 22px;
+    border: 1px solid #7d18b0;
+    border-radius: 19px;
+    background: linear-gradient(145deg, #100817, #050505);
+}
+
+.summary-label {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.summary-number {
+    margin-top: 12px;
+    color: #e323ff;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+/* PALETTE PANEL */
+
+.panel {
+    min-width: 0;
+    padding: 25px;
+    border: 1px solid #a000ff;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #090909, #030303);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 3px 0 22px;
+}
+
+.panel-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 27px;
+}
+
+.title-icon {
+    color: #e323ff;
+    font-size: 30px;
+}
+
+.create-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 45px;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 28px;
+    color: white;
+    font-weight: bold;
+    background: linear-gradient(100deg, #a000ff, #ed00c9);
+}
+
+.create-button:hover { filter: brightness(1.15); }
+
+/* SEARCH AND FILTERS */
+
+.palette-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.palette-search {
+    flex: 1;
+    min-width: 200px;
+    height: 46px;
+    padding: 0 15px;
+    border: 1px solid #652078;
+    border-radius: 12px;
+    outline: 0;
+    color: white;
+    background: #090909;
+}
+
+.palette-search:focus {
+    border-color: #ed60ff;
+    box-shadow: 0 0 0 2px #a000ff25;
+}
+
+.filter-button {
+    min-height: 44px;
+    padding: 10px 17px;
+    border: 1px solid #652078;
+    border-radius: 12px;
+    color: #e8dcec;
+    background: #100b15;
+}
+
+.filter-button:hover,
+.filter-button.active {
+    color: white;
+    border-color: #e323ff;
+    background: #35113e;
+}
+
+.result-count {
+    color: #c8c5d0;
+    font-size: 14px;
+    margin: 0 0 17px;
+}
+
+.status-message {
+    display: none;
+    padding: 12px 15px;
+    margin: 0 0 16px;
+    color: #f5d9ff;
+    background: #170d20;
+    border: 1px solid #652078;
+    border-radius: 12px;
+}
+
+.status-message.show { display: block; }
+
+/* SAVED PALETTE CARDS */
+
+.palette-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.palette-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #542066;
+    border-radius: 19px;
+    background: #070707;
+    transition: .2s ease;
+}
+
+.palette-card:hover {
+    border-color: #d000ff;
+    box-shadow: 0 0 16px #a000ff20;
+    transform: translateY(-3px);
+}
+
+.palette-swatches {
+    height: 125px;
+    display: flex;
+}
+
+.palette-swatch {
+    flex: 1;
+    min-width: 0;
+}
+
+.palette-card-body { padding: 16px; }
+
+.palette-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.palette-name {
+    margin: 0 0 7px;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.palette-date {
+    color: #aaa0b4;
+    font-size: 12px;
+}
+
+.favourite-button {
+    width: 39px;
+    height: 38px;
+    flex-shrink: 0;
+    border: 1px solid #573264;
+    border-radius: 11px;
+    color: #c8c5d0;
+    background: #100b15;
+    font-size: 22px;
+}
+
+.favourite-button.is-favourite {
+    color: #ff4c9a;
+    border-color: #ff4c9a;
+    background: #ff174414;
+}
+
+.hex-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 16px 0;
+}
+
+.hex-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 8px;
+    border: 1px solid #392643;
+    border-radius: 9px;
+    color: #eee5f3;
+    background: #120d16;
+    font-size: 11px;
+}
+
+.hex-chip:hover { border-color: #ed60ff; }
+
+.hex-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid #ffffff50;
+}
+
+.card-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.card-action {
+    flex: 1;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px;
+    border: 1px solid #652078;
+    border-radius: 10px;
+    color: white;
+    background: #130c19;
+    font-size: 12px;
+}
+
+.card-action:hover { border-color: #ed60ff; }
+
+.card-action.delete {
+    color: #ff9bad;
+    border-color: #6c263d;
+    background: #190a11;
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+    padding: 52px 20px;
+    text-align: center;
+    border: 1px dashed #652078;
+    border-radius: 20px;
+    background: #060506;
+}
+
+.empty-icon {
+    width: 68px;
+    height: 68px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 18px;
+    border: 1px solid #7c1eb0;
+    border-radius: 20px;
+    color: #ed60ff;
+    background: #170d20;
+    font-size: 31px;
+}
+
+.empty-state h3 {
+    margin: 0 0 12px;
+    font-size: 23px;
+}
+
+.empty-state p {
+    max-width: 460px;
+    margin: 0 auto 22px;
+    color: #c8c5d0;
+    line-height: 1.6;
+}
+
+.footer-note {
+    margin-top: 22px;
+    color: #8e8395;
+    text-align: center;
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1250px) {
+    .palette-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+
+    .main-content {
+        margin-left: 0;
+        padding: 100px 14px 25px;
+    }
+
+    .brand { width: 175px; }
+    .brand img { width: 165px; }
+    .search-box { width: min(300px, 30vw); }
+    .summary-grid { gap: 10px; }
+    .banner-text { width: 68%; max-width: 68%; }
+}
+
+@media (max-width: 600px) {
+    .topbar {
+        gap: 12px;
+        padding: 0 12px;
+        height: 72px;
+    }
+
+    .sidebar { top: 72px; }
+    .brand { width: 120px; }
+    .brand img { width: 120px; height: 55px; }
+
+    .header-profile-name,
+    .header-profile .chevron { display: none; }
+
+    .avatar.small { width: 38px; height: 38px; }
+
+    .search-box {
+        width: 38px;
+        padding: 0 8px;
+        border: 0;
+    }
+
+    .search-box input { display: none; }
+    .main-content { padding-top: 88px; }
+
+    .analysis-banner {
+        height: 235px;
+        min-height: 235px;
+        padding: 24px;
+    }
+
+    .banner-text {
+        width: 100%;
+        max-width: 100%;
+        padding-right: 0;
+        background: linear-gradient(
+            90deg,
+            #08000b 0%,
+            rgba(8,0,11,.88) 45%,
+            rgba(8,0,11,.25) 100%
+        );
+    }
+
+    .banner-text h1 { font-size: 30px; }
+    .banner-text p { max-width: 75%; font-size: 15px; }
+    .banner-art { width: 65%; height: 100%; opacity: .9; }
+
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .summary-card:last-child { grid-column: 1 / -1; }
+    .summary-card { padding: 16px; }
+    .summary-number { font-size: 27px; }
+
+    .panel { padding: 17px; }
+    .panel-title { font-size: 22px; }
+    .palette-grid { grid-template-columns: 1fr; }
+    .palette-toolbar { align-items: stretch; }
+    .palette-search { min-width: 100%; }
+    .filter-button { flex: 1; }
+}
+
+/* SHARED LIGHT THEME — follows the saved setting from Account Settings */
+:root[data-theme="light"] body {
+    background: #f6f1fa !important;
+    color: #24162b !important;
+}
+:root[data-theme="light"] .topbar,
+:root[data-theme="light"] .sidebar {
+    background: #ffffff !important;
+    border-color: #d6c4df !important;
+}
+:root[data-theme="light"] .topbar {
+    box-shadow: 0 2px 12px rgba(50, 20, 65, .05) !important;
+}
+:root[data-theme="light"] .menu-button span {
+    background: #24162b !important;
+}
+:root[data-theme="light"] .search-box {
+    background: #ffffff !important;
+    border-color: #c5a3d5 !important;
+    box-shadow: 0 0 8px rgba(120, 50, 150, .06) !important;
+}
+:root[data-theme="light"] .search-box svg,
+:root[data-theme="light"] .notification-button,
+:root[data-theme="light"] .header-profile,
+:root[data-theme="light"] .header-profile svg,
+:root[data-theme="light"] .chevron {
+    color: #30213a !important;
+}
+:root[data-theme="light"] .search-box input {
+    color: #24162b !important;
+}
+:root[data-theme="light"] .search-box input::placeholder {
+    color: #81748a !important;
+}
+:root[data-theme="light"] .avatar {
+    color: #ffffff !important;
+}
+:root[data-theme="light"] .account-dropdown {
+    background: #ffffff !important;
+    border-color: #c5a3d5 !important;
+    box-shadow: 0 12px 30px rgba(40, 15, 55, .14) !important;
+}
+:root[data-theme="light"] .account-dropdown-identity {
+    border-color: #e4d7eb !important;
+}
+:root[data-theme="light"] .account-dropdown-identity strong,
+:root[data-theme="light"] .account-dropdown-link {
+    color: #30213a !important;
+}
+:root[data-theme="light"] .account-dropdown-identity span {
+    color: #64566c !important;
+}
+:root[data-theme="light"] .account-dropdown-link:hover,
+:root[data-theme="light"] .account-dropdown-link:focus-visible {
+    background: #f0e3f8 !important;
+    color: #8a00bd !important;
+}
+:root[data-theme="light"] .nav-link {
+    color: #30213a !important;
+}
+:root[data-theme="light"] .nav-link svg,
+:root[data-theme="light"] .logout-link svg {
+    color: var(--purple) !important;
+}
+:root[data-theme="light"] .nav-link:hover {
+    background: #f0e3f8 !important;
+    border-color: #dfc6eb !important;
+}
+:root[data-theme="light"] .nav-link.active {
+    color: #ffffff !important;
+    background: linear-gradient(100deg, #9c1127, #3b0612) !important;
+    border-color: #ff1744 !important;
+}
+:root[data-theme="light"] .nav-link.active svg {
+    color: #ffffff !important;
+}
+:root[data-theme="light"] .logout-link {
+    color: #30213a !important;
+}
+:root[data-theme="light"] .sidebar-bottom {
+    border-color: #d6c4df !important;
+}
+:root[data-theme="light"] .analysis-banner {
+    background: radial-gradient(
+        ellipse at 65% 55%,
+        #ead9f2 0%,
+        #f0e7f5 45%,
+        #ffffff 82%
+    ) !important;
+    border-color: var(--purple) !important;
+}
+:root[data-theme="light"] .banner-art {
+    opacity: .42 !important;
+}
+:root[data-theme="light"] .banner-text {
+    background: linear-gradient(
+        90deg,
+        #ffffff 0%,
+        rgba(255,255,255,.94) 52%,
+        rgba(255,255,255,.50) 82%,
+        transparent 100%
+    ) !important;
+}
+:root[data-theme="light"] .banner-text h1,
+:root[data-theme="light"] .banner-text p {
+    color: #24162b !important;
+}
+:root[data-theme="light"] .summary-card {
+    color: #24162b !important;
+    background: linear-gradient(145deg, #ffffff, #f8f3fb) !important;
+    border-color: #c9a3dc !important;
+    box-shadow: 0 3px 14px rgba(70, 25, 90, .04) !important;
+}
+:root[data-theme="light"] .summary-label {
+    color: #64566c !important;
+}
+:root[data-theme="light"] .panel {
+    color: #24162b !important;
+    background: linear-gradient(145deg, #ffffff, #f8f3fb) !important;
+    border-color: var(--purple) !important;
+    box-shadow: 0 3px 14px rgba(70, 25, 90, .04) !important;
+}
+:root[data-theme="light"] .panel-title,
+:root[data-theme="light"] .palette-name,
+:root[data-theme="light"] .empty-state h3 {
+    color: #24162b !important;
+}
+:root[data-theme="light"] .title-icon {
+    color: var(--purple) !important;
+}
+:root[data-theme="light"] .palette-search {
+    color: #24162b !important;
+    background: #ffffff !important;
+    border-color: #c5a3d5 !important;
+}
+:root[data-theme="light"] .palette-search::placeholder {
+    color: #81748a !important;
+}
+:root[data-theme="light"] .filter-button {
+    color: #51415b !important;
+    background: #f7f0fb !important;
+    border-color: #cdb1da !important;
+}
+:root[data-theme="light"] .filter-button:hover,
+:root[data-theme="light"] .filter-button.active {
+    color: #ffffff !important;
+    background: #8a20b5 !important;
+    border-color: #8a20b5 !important;
+}
+:root[data-theme="light"] .result-count,
+:root[data-theme="light"] .palette-date,
+:root[data-theme="light"] .empty-state p {
+    color: #64566c !important;
+}
+:root[data-theme="light"] .status-message {
+    color: #57366a !important;
+    background: #f3e8fa !important;
+    border-color: #d4b6e2 !important;
+}
+:root[data-theme="light"] .palette-card {
+    background: #ffffff !important;
+    border-color: #ddc9e6 !important;
+    box-shadow: 0 2px 10px rgba(70, 25, 90, .04) !important;
+}
+:root[data-theme="light"] .palette-card:hover {
+    border-color: #a000ff !important;
+    box-shadow: 0 5px 18px rgba(100, 25, 130, .12) !important;
+}
+:root[data-theme="light"] .favourite-button {
+    color: #6d5a77 !important;
+    background: #f7f0fb !important;
+    border-color: #d5c0df !important;
+}
+:root[data-theme="light"] .favourite-button.is-favourite {
+    color: #e02e78 !important;
+    background: #fff0f5 !important;
+    border-color: #ec76a6 !important;
+}
+:root[data-theme="light"] .hex-chip {
+    color: #30213a !important;
+    background: #f7f0fb !important;
+    border-color: #dfcde8 !important;
+}
+:root[data-theme="light"] .hex-chip:hover {
+    border-color: var(--purple) !important;
+}
+:root[data-theme="light"] .card-action {
+    color: #4b3158 !important;
+    background: #f7f0fb !important;
+    border-color: #c9a3dc !important;
+}
+:root[data-theme="light"] .card-action:hover {
+    background: #f0e3f8 !important;
+    border-color: var(--purple) !important;
+}
+:root[data-theme="light"] .card-action.delete {
+    color: #b42345 !important;
+    background: #fff1f4 !important;
+    border-color: #e9a2b1 !important;
+}
+:root[data-theme="light"] .empty-state {
+    background: #ffffff !important;
+    border-color: #c9a3dc !important;
+}
+:root[data-theme="light"] .empty-icon {
+    color: #8a00bd !important;
+    background: #f0e3f8 !important;
+    border-color: #c9a3dc !important;
+}
+:root[data-theme="light"] .footer-note {
+    color: #81748a !important;
+}
+:root[data-theme="light"] .create-button {
+    color: #ffffff !important;
+}
+:root[data-theme="light"] :focus-visible {
+    outline-color: #8a00bd !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="topbar">
+    <button class="menu-button" id="menuButton" type="button"
+            aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+
+    <a href="{{ url_for('dashboard') }}" class="brand" aria-label="Shadast home">
+        <img id="savedPalettesBrandLogo"
+             src="{{ url_for('static', filename='image/shadast-logo.png') }}"
+             data-dark-logo="{{ url_for('static', filename='image/shadast-logo.png') }}"
+             data-light-logo="{{ url_for('static', filename='image/shadast-logo_white.png') }}"
+             alt="Shadast">
+    </a>
+
+    <div class="header-spacer"></div>
+
+    <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="10.8" cy="10.8" r="7.3"></circle>
+            <path d="m16.2 16.2 5 5"></path>
+        </svg>
+        <input id="pageSearch" type="search"
+               placeholder="Search palettes..." aria-label="Search palettes">
+    </label>
+
+    <button class="notification-button" type="button" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+            <path d="M10 21h4"></path>
+        </svg>
+        <span class="notification-dot"></span>
+    </button>
+
+    <div class="account-menu-wrap">
+        <button class="header-profile" id="accountMenuButton" type="button"
+                aria-label="Open account menu" aria-haspopup="true"
+                aria-expanded="false" aria-controls="accountDropdown">
+            <span class="avatar small" id="headerAvatar">
+                <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                    <circle cx="24" cy="16" r="9" fill="#f5d9ff"></circle>
+                    <path d="M7 43c1-10 7-15 17-15s16 5 17 15" fill="#f5d9ff"></path>
+                </svg>
+            </span>
+            <span class="header-profile-name" id="headerProfileName">Amana</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+            </svg>
+        </button>
+
+        <div class="account-dropdown" id="accountDropdown" role="menu" hidden>
+            <div class="account-dropdown-identity">
+                <strong id="accountMenuName">Amana</strong>
+                <span id="accountMenuEmail">Loading account...</span>
+            </div>
+            <a href="/profile" class="account-dropdown-link" role="menuitem">
+                <span aria-hidden="true">◎</span> My Profile
+            </a>
+            <a href="/logout" class="account-dropdown-link switch-account-link" role="menuitem">
+                <span aria-hidden="true">⇄</span> Switch Account
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <nav class="side-navigation">
+
+        <a href="{{ url_for('dashboard') }}" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1Z"></path>
+            </svg>
+            <span>Home</span>
+        </a>
+
+        <a href="{{ url_for('colour_analysis') }}" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 3a9 9 0 1 0 0 18h1.3a2.2 2.2 0 0 0 1.7-3.6l-.7-.8a1.4 1.4 0 0 1 1-2.3H18a3 3 0 0 0 3-3C21 6.7 17 3 12 3Z"></path>
+                <circle cx="7.5" cy="10" r="1"></circle>
+                <circle cx="11" cy="6.8" r="1"></circle>
+                <circle cx="16" cy="8.5" r="1"></circle>
+            </svg>
+            <span>Colour Analysis</span>
+        </a>
+
+        <a href="{{ url_for('upload_image') }}" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="m21 15-5-5L5 21"></path>
+            </svg>
+            <span>Upload Image</span>
+        </a>
+
+        <a href="{{ url_for('saved_palettes') }}" class="nav-link active"
+           aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"></path>
+            </svg>
+            <span>Saved Palettes</span>
+        </a>
+
+        <a href="/profile" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="12" cy="7" r="4"></circle>
+                <path d="M4 21v-2a8 8 0 0 1 16 0v2Z"></path>
+            </svg>
+            <span>My Profile</span>
+        </a>
+
+        <a href="/settings" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"></path>
+                <path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.8Z" transform="translate(-1 -1)"></path>
+            </svg>
+            <span>Settings</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="/logout" class="logout-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 17l5-5-5-5"></path>
+                <path d="M15 12H3"></path>
+                <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path>
+            </svg>
+            <span>Logout</span>
+        </a>
+    </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+    <section class="analysis-banner">
+        <div class="banner-text">
+            <h1>Saved <span class="gradient-text">Palettes</span></h1>
+            <p>Your personal collection of beautiful colours. Save your favourites, explore your shades and download your palettes.</p>
+        </div>
+        <img class="banner-art"
+             src="{{ url_for('static', filename='image/rainbow-swirl.png') }}"
+             alt="Rainbow colour swirl">
+    </section>
+
+    <!-- SUMMARY -->
+    <section class="summary-grid">
+        <div class="summary-card">
+            <div class="summary-label">Total Palettes</div>
+            <div class="summary-number" id="totalCount">0</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Favourite Palettes</div>
+            <div class="summary-number" id="favouriteCount">0</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Total Colours</div>
+            <div class="summary-number" id="colourCount">0</div>
+        </div>
+    </section>
+
+    <!-- PALETTE LIBRARY -->
+    <section class="panel">
+        <div class="panel-heading">
+            <h2 class="panel-title">
+                <span class="title-icon">♥</span>
+                My Colour Collection
+            </h2>
+            <a class="create-button" href="{{ url_for('upload_image') }}">
+                ＋ Create Palette
+            </a>
+        </div>
+
+        <div class="palette-toolbar">
+            <input class="palette-search" id="paletteSearch" type="search"
+                   placeholder="Search by palette name or HEX code..."
+                   aria-label="Search saved palettes">
+
+            <button type="button" class="filter-button active"
+                    data-filter="all">All Palettes</button>
+            <button type="button" class="filter-button"
+                    data-filter="favourites">♥ Favourites</button>
+        </div>
+
+        <div class="status-message" id="statusMessage" role="status"></div>
+        <p class="result-count" id="resultCount">Showing 0 palettes</p>
+
+        <div class="palette-grid" id="paletteGrid"></div>
+
+        <div class="empty-state" id="emptyState">
+            <div class="empty-icon">♥</div>
+            <h3 id="emptyTitle">Your collection is waiting</h3>
+            <p id="emptyDescription">
+                You haven't saved any palettes yet. Upload an image to create a colour palette and save it here.
+            </p>
+            <a class="create-button" href="{{ url_for('upload_image') }}">
+                Upload an Image
+            </a>
+        </div>
+    </section>
+
+    <p class="footer-note">SHADAST · Discover your world of colour</p>
+</main>
+
+<script>
+(() => {
+    "use strict";
+
+    let palettesCache = [];
+
+    const sidebar = document.getElementById("sidebar");
+    const menuButton = document.getElementById("menuButton");
+    const paletteGrid = document.getElementById("paletteGrid");
+    const paletteSearch = document.getElementById("paletteSearch");
+    const pageSearch = document.getElementById("pageSearch");
+    const emptyState = document.getElementById("emptyState");
+    const emptyTitle = document.getElementById("emptyTitle");
+    const emptyDescription = document.getElementById("emptyDescription");
+    const statusMessage = document.getElementById("statusMessage");
+    const resultCount = document.getElementById("resultCount");
+
+    let activeFilter = "all";
+    let messageTimer;
+
+    /* SHARED PROFILE AND SETTINGS */
+    const headerAvatar = document.querySelector(".header-profile .avatar");
+    const defaultAvatarMarkup = headerAvatar ? headerAvatar.innerHTML : "";
+
+    async function loadSharedProfileDisplay() {
+        try {
+            const response = await fetch("/api/profile", {
+                method: "GET",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" },
+                cache: "no-store"
+            });
+
+            const profile = await response.json();
+            if (!response.ok) {
+                throw new Error(profile.error || "Could not load your saved profile.");
+            }
+
+            const firstName = typeof profile.firstName === "string" ? profile.firstName.trim() : "";
+            const lastName = typeof profile.lastName === "string" ? profile.lastName.trim() : "";
+            const displayName = [firstName, lastName].filter(Boolean).join(" ") || "Shadast User";
+            const accountEmail = typeof profile.email === "string" && profile.email.trim()
+                ? profile.email.trim()
+                : "Email unavailable";
+
+            const accountMenuName = document.getElementById("accountMenuName");
+            const accountMenuEmail = document.getElementById("accountMenuEmail");
+            if (accountMenuName) accountMenuName.textContent = displayName;
+            if (accountMenuEmail) accountMenuEmail.textContent = accountEmail;
+
+            document.querySelectorAll(".header-profile-name").forEach(element => {
+                element.textContent = displayName;
+            });
+
+            if (headerAvatar) {
+                const photo = typeof profile.profilePhoto === "string" ? profile.profilePhoto.trim() : "";
+
+                if (photo) {
+                    const image = document.createElement("img");
+                    image.src = photo;
+                    image.alt = displayName + " profile picture";
+                    image.style.width = "100%";
+                    image.style.height = "100%";
+                    image.style.objectFit = "cover";
+                    image.style.borderRadius = "50%";
+                    headerAvatar.replaceChildren(image);
+                } else {
+                    headerAvatar.innerHTML = defaultAvatarMarkup;
+                }
+            }
+
+            window.dispatchEvent(new CustomEvent("shadast:profile-loaded", {
+                detail: profile
+            }));
+        } catch (error) {
+            console.error("Saved Palettes profile synchronization failed:", error);
+        }
+    }
+
+    /* Apply the account-wide Dark/Light Theme setting to this page. */
+    function applySharedTheme(settings) {
+        const darkMode = settings && typeof settings.darkMode === "boolean"
+            ? settings.darkMode
+            : true;
+
+        document.documentElement.dataset.theme = darkMode ? "dark" : "light";
+
+        const brandLogo = document.getElementById("savedPalettesBrandLogo");
+        if (brandLogo) {
+            const nextLogo = darkMode
+                ? brandLogo.dataset.darkLogo
+                : brandLogo.dataset.lightLogo;
+
+            if (nextLogo && !brandLogo.src.endsWith(nextLogo.split("/").pop())) {
+                brandLogo.src = nextLogo;
+            }
+        }
+
+        window.shadastSettings = {
+            ...(window.shadastSettings || {}),
+            ...(settings || {}),
+            darkMode
+        };
+    }
+
+    async function loadSharedSettings() {
+        try {
+            const response = await fetch("/api/settings", {
+                method: "GET",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" },
+                cache: "no-store"
+            });
+
+            const settings = await response.json();
+            if (!response.ok) {
+                throw new Error(settings.error || "Could not load your saved settings.");
+            }
+
+            applySharedTheme(settings);
+            window.dispatchEvent(new CustomEvent("shadast:settings-updated", {
+                detail: settings
+            }));
+        } catch (error) {
+            console.error("Saved Palettes settings synchronization failed:", error);
+        }
+    }
+
+    /* CROSS-TAB SYNCHRONIZATION CHANNELS */
+    let profileSyncChannel = null;
+    let settingsSyncChannel = null;
+    let paletteSyncChannel = null;
+
+    if ("BroadcastChannel" in window) {
+        try {
+            profileSyncChannel = new BroadcastChannel("shadast-profile-sync");
+            profileSyncChannel.addEventListener("message", event => {
+                if (event.data && event.data.type === "profile-updated") {
+                    loadSharedProfileDisplay();
+                }
+            });
+
+            settingsSyncChannel = new BroadcastChannel("shadast-settings-sync");
+            settingsSyncChannel.addEventListener("message", event => {
+                if (event.data && event.data.type === "settings-updated") {
+                    loadSharedSettings();
+                }
+            });
+
+            paletteSyncChannel = new BroadcastChannel("shadast-palette-sync");
+            paletteSyncChannel.addEventListener("message", event => {
+                if (event.data && event.data.type === "palettes-updated") {
+                    loadPalettes();
+                }
+            });
+        } catch (error) {
+            console.warn("Some cross-page synchronization channels are unavailable:", error);
+        }
+    }
+
+    function publishPaletteUpdate(action, paletteId) {
+        const update = {
+            type: "palettes-updated",
+            action: action,
+            paletteId: paletteId == null ? null : String(paletteId)
+        };
+
+        if (paletteSyncChannel) {
+            paletteSyncChannel.postMessage(update);
+        }
+    }
+
+    window.addEventListener("shadast:settings-updated", event => {
+        if (event.detail && typeof event.detail === "object") {
+            applySharedTheme(event.detail);
+        }
+    });
+
+    window.addEventListener("shadast:profile-updated", () => {
+        loadSharedProfileDisplay();
+    });
+
+    window.addEventListener("shadast:settings-refresh-requested", () => {
+        loadSharedSettings();
+    });
+
+    window.addEventListener("shadast:palettes-updated", () => {
+        loadPalettes();
+    });
+
+    window.addEventListener("shadast:palette-sync-received", () => {
+        loadPalettes();
+    });
+
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) {
+            loadSharedProfileDisplay();
+            loadSharedSettings();
+            loadPalettes();
+        }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+            loadSharedProfileDisplay();
+            loadSharedSettings();
+            loadPalettes();
+        }
+    });
+
+
+    /* ACCOUNT SWITCHER */
+    const accountMenuButton = document.getElementById("accountMenuButton");
+    const accountDropdown = document.getElementById("accountDropdown");
+
+    function setAccountMenuOpen(open) {
+        accountDropdown.hidden = !open;
+        accountMenuButton.setAttribute("aria-expanded", String(open));
+    }
+
+    accountMenuButton.addEventListener("click", event => {
+        event.stopPropagation();
+        setAccountMenuOpen(accountDropdown.hidden);
+    });
+
+    document.addEventListener("click", event => {
+        if (!accountDropdown.contains(event.target) &&
+            !accountMenuButton.contains(event.target)) {
+            setAccountMenuOpen(false);
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !accountDropdown.hidden) {
+            setAccountMenuOpen(false);
+            accountMenuButton.focus();
+        }
+    });
+
+    /* SIDEBAR */
+
+    menuButton.addEventListener("click", () => {
+        const isOpen = sidebar.classList.toggle("open");
+        menuButton.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.addEventListener("click", event => {
+        if (
+            window.innerWidth <= 900 &&
+            sidebar.classList.contains("open") &&
+            !sidebar.contains(event.target) &&
+            !menuButton.contains(event.target)
+        ) {
+            sidebar.classList.remove("open");
+            menuButton.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    /* PALETTE DATA COMES FROM THE FLASK API */
+
+    function readPalettes() {
+        return palettesCache;
+    }
+
+    function safeColour(value) {
+        const colour = String(value || "").trim();
+
+        return /^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/.test(colour)
+            ? colour
+            : "#808080";
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function showMessage(text) {
+        clearTimeout(messageTimer);
+        statusMessage.textContent = text;
+        statusMessage.classList.add("show");
+
+        messageTimer = setTimeout(() => {
+            statusMessage.classList.remove("show");
+        }, 3200);
+    }
+
+    function formatDate(value) {
+        if (!value) return "Date unavailable";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Date unavailable";
+        }
+
+        return date.toLocaleDateString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        });
+    }
+
+    function getPaletteId(palette) {
+        return String(palette.id ?? "");
+    }
+
+    /* RENDER PALETTE CARDS */
+
+    function renderPalettes() {
+        const palettes = readPalettes();
+
+        document.getElementById("totalCount").textContent =
+            palettes.length;
+
+        document.getElementById("favouriteCount").textContent =
+            palettes.filter(palette => palette.favourite).length;
+
+        document.getElementById("colourCount").textContent =
+            palettes.reduce(
+                (total, palette) => total + palette.colours.length,
+                0
+            );
+
+        const searchTerm = paletteSearch.value.trim().toLowerCase();
+
+        const filtered = palettes.filter(palette => {
+            if (
+                activeFilter === "favourites" &&
+                !palette.favourite
+            ) {
+                return false;
+            }
+
+            const searchable = [
+                palette.name || "",
+                ...palette.colours
+            ].join(" ").toLowerCase();
+
+            return searchable.includes(searchTerm);
+        });
+
+        resultCount.textContent =
+            `Showing ${filtered.length} of ${palettes.length} palettes`;
+
+        paletteGrid.innerHTML = "";
+
+        if (filtered.length === 0) {
+            paletteGrid.style.display = "none";
+            emptyState.style.display = "block";
+
+            if (palettes.length === 0) {
+                emptyTitle.textContent = "Your collection is waiting";
+                emptyDescription.textContent =
+                    "You haven't saved any palettes yet. Upload an image to create a colour palette and save it here.";
+            } else if (
+                activeFilter === "favourites" &&
+                !searchTerm
+            ) {
+                emptyTitle.textContent = "No favourite palettes yet";
+                emptyDescription.textContent =
+                    "Select the heart on any palette to add it to your favourites.";
+            } else {
+                emptyTitle.textContent = "No matching palettes";
+                emptyDescription.textContent =
+                    "Try another search term or choose All Palettes.";
+            }
+
+            return;
+        }
+
+        paletteGrid.style.display = "grid";
+        emptyState.style.display = "none";
+
+        filtered.forEach(palette => {
+            const swatches = palette.colours.map(colour => {
+                const safe = safeColour(colour);
+
+                return `
+                    <div class="palette-swatch"
+                         style="background:${safe}"
+                         title="${safe}"></div>
+                `;
+            }).join("");
+
+            const hexChips = palette.colours.map(colour => {
+                const safe = safeColour(colour);
+
+                return `
+                    <button class="hex-chip" type="button"
+                            data-copy="${safe}"
+                            title="Copy ${safe}">
+                        <span class="hex-dot"
+                              style="background:${safe}"></span>
+                        ${safe}
+                    </button>
+                `;
+            }).join("");
+
+            const card = document.createElement("article");
+            card.className = "palette-card";
+
+            const paletteName =
+                palette.name || "My Shadast Palette";
+
+            const id = getPaletteId(palette);
+
+            card.innerHTML = `
+                <div class="palette-swatches">${swatches}</div>
+
+                <div class="palette-card-body">
+                    <div class="palette-card-heading">
+                        <div>
+                            <h3 class="palette-name">
+                                ${escapeHtml(paletteName)}
+                            </h3>
+                            <div class="palette-date">
+                                Saved ${escapeHtml(formatDate(palette.date))}
+                            </div>
+                        </div>
+
+                        <button
+                            class="favourite-button ${palette.favourite ? "is-favourite" : ""}"
+                            type="button"
+                            data-action="favourite"
+                            data-id="${escapeHtml(id)}"
+                            aria-pressed="${Boolean(palette.favourite)}"
+                            aria-label="Toggle favourite">
+                            ${palette.favourite ? "♥" : "♡"}
+                        </button>
+                    </div>
+
+                    <div class="hex-list">${hexChips}</div>
+
+                    <div class="card-actions">
+                        <button class="card-action"
+                                type="button"
+                                data-action="download"
+                                data-id="${escapeHtml(id)}">
+                            ↓ Download
+                        </button>
+
+                        <button class="card-action delete"
+                                type="button"
+                                data-action="delete"
+                                data-id="${escapeHtml(id)}">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            paletteGrid.appendChild(card);
+        });
+    }
+
+    /* COPY HEX CODES */
+
+    async function copyHex(colour) {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(colour);
+            } else {
+                const input = document.createElement("textarea");
+                input.value = colour;
+                input.style.position = "fixed";
+                input.style.opacity = "0";
+                document.body.appendChild(input);
+                input.select();
+
+                const copied = document.execCommand("copy");
+                input.remove();
+
+                if (!copied) throw new Error("Copy failed");
+            }
+
+            showMessage(`${colour} copied to clipboard.`);
+        } catch (error) {
+            showMessage(`Colour code: ${colour}`);
+        }
+    }
+
+    /* DOWNLOAD PALETTE AS PNG */
+
+    function downloadPalette(palette) {
+        const colours = palette.colours.map(safeColour);
+
+        if (colours.length === 0) {
+            showMessage("This palette has no colours to download.");
+            return;
+        }
+
+        const swatchWidth = 220;
+        const headerHeight = 85;
+        const canvasHeight = 300;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = swatchWidth * colours.length;
+        canvas.height = canvasHeight;
+
+        const context = canvas.getContext("2d");
+
+        context.fillStyle = "#030303";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+
+        context.fillStyle = "#ffffff";
+        context.font = "bold 23px Arial";
+        context.fillText(
+            String(palette.name || "Shadast Palette").slice(0, 35),
+            18,
+            34
+        );
+
+        context.fillStyle = "#e323ff";
+        context.font = "13px Arial";
+        context.fillText("SHADAST COLOUR PALETTE", 18, 59);
+
+        colours.forEach((colour, index) => {
+            const x = index * swatchWidth;
+
+            context.fillStyle = colour;
+            context.fillRect(
+                x,
+                headerHeight,
+                swatchWidth,
+                canvasHeight - headerHeight
+            );
+
+            context.fillStyle = "#ffffff";
+            context.font = "bold 17px Arial";
+            context.fillText(
+                colour,
+                x + 12,
+                canvasHeight - 20
+            );
+        });
+
+        const link = document.createElement("a");
+        link.download = "shadast-palette.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+
+        showMessage("Your palette PNG has been downloaded.");
+    }
+
+    /* CARD BUTTON ACTIONS */
+
+    paletteGrid.addEventListener("click", async event => {
+        const copyButton = event.target.closest("[data-copy]");
+
+        if (copyButton) {
+            await copyHex(copyButton.dataset.copy);
+            return;
+        }
+
+        const actionButton = event.target.closest("[data-action]");
+        if (!actionButton) return;
+
+        const id = actionButton.dataset.id;
+        const action = actionButton.dataset.action;
+
+        const palette = palettesCache.find(
+            item => String(item.id) === String(id)
+        );
+
+        if (!palette) {
+            showMessage("Palette not found. Please refresh the page.");
+            return;
+        }
+
+        if (action === "download") {
+            downloadPalette(palette);
+            return;
+        }
+
+        if (action === "delete") {
+            if (!confirm(`Are you sure you want to delete "${palette.name}"?`)) {
+                return;
+            }
+        }
+
+        try {
+            let response;
+
+            if (action === "favourite") {
+                response = await fetch(
+                    `/api/palettes/${encodeURIComponent(id)}`,
+                    {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            favourite: !palette.favourite
+                        })
+                    }
+                );
+            } else if (action === "delete") {
+                response = await fetch(
+                    `/api/palettes/${encodeURIComponent(id)}`,
+                    { method: "DELETE" }
+                );
+            } else {
+                return;
+            }
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(data.error || "The action failed.");
+            }
+
+            await loadPalettes();
+            publishPaletteUpdate(
+                action === "delete" ? "deleted" : "favourite-updated",
+                id
+            );
+
+            showMessage(
+                action === "delete"
+                    ? "Palette deleted."
+                    : "Favourite updated."
+            );
+        } catch (error) {
+            showMessage(error.message || "Could not update the palette.");
+        }
+    });
+
+    /* FILTERS */
+
+    document.querySelectorAll("[data-filter]").forEach(button => {
+        button.addEventListener("click", () => {
+            activeFilter = button.dataset.filter;
+
+            document.querySelectorAll("[data-filter]").forEach(item => {
+                item.classList.toggle("active", item === button);
+            });
+
+            renderPalettes();
+        });
+    });
+
+    paletteSearch.addEventListener("input", renderPalettes);
+
+    /* HEADER SEARCH */
+
+    pageSearch.addEventListener("input", () => {
+        paletteSearch.value = pageSearch.value;
+        renderPalettes();
+    });
+
+    /* LOAD PALETTES FROM MYSQL THROUGH FLASK */
+
+    async function loadPalettes() {
+        try {
+            const response = await fetch("/api/palettes", {
+                method: "GET",
+                headers: { "Accept": "application/json" },
+                cache: "no-store"
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error ||
+                    `Could not load palettes (HTTP ${response.status}).`
+                );
+            }
+
+            if (!Array.isArray(data)) {
+                throw new Error(
+                    "The server returned an unexpected palette format."
+                );
+            }
+
+            palettesCache = data.filter(palette =>
+                palette &&
+                Array.isArray(palette.colours)
+            );
+
+            renderPalettes();
+        } catch (error) {
+            console.error("Could not load saved palettes:", error);
+            palettesCache = [];
+            renderPalettes();
+            showMessage(
+                error.message || "Could not load saved palettes."
+            );
+        }
+    }
+
+    loadPalettes();
+    loadSharedProfileDisplay();
+    loadSharedSettings();
+})();
+</script>
+
+
+    <script src="{{ url_for('static', filename='js/shadast-language.js') }}"></script>
+</body>
+</html>

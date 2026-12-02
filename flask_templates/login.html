@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+          <meta charset="UTF-8">
+
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+         <title>Shadast | Colour Analysis</title>
+
+        <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='image/Circular Rainbow Splash Swirl.png') }}?v=4">
+
+          <style>
+
+                    * {
+
+                              box-sizing: border-box;
+
+                    }
+
+                    body {
+
+                              margin: 0;
+
+                              min-height: 100vh;
+
+                              background: #000;
+
+                              color: #fff;
+
+                              font-family: Arial, sans-serif;
+
+                    }
+
+                    /* Top header */
+
+                    .header {
+
+                              height: 77px;
+
+                              padding: 8px 6%;
+
+                              display: flex;
+
+                              align-items: center;
+
+                              border-bottom: 1px solid #252525;
+
+                    }
+
+                    .header-logo {
+
+                              width: 180px;
+
+                              height: 58px;
+
+                              object-fit: contain;
+
+                              display: block;
+
+                    }
+
+                    /* Main three-column layout */
+
+                    .main-container {
+
+                              min-height: calc(100vh - 77px);
+
+                              padding: 25px 5%;
+
+                              display: grid;
+
+                              grid-template-columns: minmax(0, 1fr)
+
+                                                                                         minmax(400px, 1.15fr)
+
+                                                                                         minmax(0, 1fr);
+
+                              align-items: center;
+
+                              gap: 35px;
+
+                    }
+
+                    /* Side images */
+
+                    .side-section {
+
+                              width: 100%;
+
+                              min-width: 0;
+
+                              display: flex;
+
+                              flex-direction: column;
+
+                              align-items: center;
+
+                              justify-content: center;
+
+                              text-align: center;
+
+                    }
+
+                    .side-image {
+
+                              width: 310px;
+
+                              height: 310px;
+
+                              max-width: 100%;
+
+                              object-fit: contain;
+
+                              display: block;
+
+                    }
+
+                    .side-caption {
+
+                              margin: 18px 0 0;
+
+                              font-size: 21px;
+
+                              line-height: 1.4;
+
+                    }
+
+                    /* Login card */
+
+                    .login-box {
+
+                              width: 100%;
+
+                              max-width: 540px;
+
+                              justify-self: center;
+
+                              padding: 24px 32px;
+
+                              background: #0b0b0b;
+
+                              border: 1px solid #8b2cff;
+
+                              border-radius: 30px;
+
+                              box-shadow: 0 0 22px rgba(139, 44, 255, 0.20);
+
+                    }
+
+                    .form-header {
+
+                              text-align: center;
+
+                              margin-bottom: 25px;
+
+                    }
+
+                    .form-logo {
+
+                              width: 190px;
+
+                              height: 70px;
+
+                              object-fit: contain;
+
+                              display: block;
+
+                              margin: 0 auto 5px;
+
+                    }
+
+                    .form-header h1 {
+
+                              font-size: 30px;
+
+                              margin: 0 0 10px;
+
+                              font-weight: 700;
+
+                    }
+
+                    .form-header h1 span {
+
+                              color: #a33cff;
+
+                    }
+
+                    .form-header p {
+
+                              margin: 0;
+
+                              font-size: 17px;
+
+                              line-height: 1.5;
+
+                    }
+
+                    /* Flash messages - ADDED */
+
+                    .flash-message {
+
+                              padding: 12px;
+
+                              margin: 12px 0;
+
+                              border-radius: 8px;
+
+                              text-align: center;
+
+                              font-size: 14px;
+
+                    }
+
+                    .flash-message.success {
+
+                              color: #7CFC98;
+
+                              border: 1px solid #287a40;
+
+                              background: #101a12;
+
+                    }
+
+                    .flash-message.error {
+
+                              color: #ff6b81;
+
+                              border: 1px solid #7a2635;
+
+                              background: #1a1012;
+
+                    }
+
+                    /* Form fields */
+
+                    .form-group {
+
+                              margin-bottom: 19px;
+
+                    }
+
+                    .form-group label {
+
+                              display: block;
+
+                              margin-bottom: 9px;
+
+                              font-size: 18px;
+
+                              font-weight: 600;
+
+                    }
+
+                    .input-wrapper {
+
+                              display: flex;
+
+                              align-items: center;
+
+                              height: 60px;
+
+                              padding: 0 15px;
+
+                              background: #202020;
+
+                              border: 1px solid #424242;
+
+                              border-radius: 12px;
+
+                    }
+
+                    .input-wrapper:focus-within {
+
+                              border-color: #8b2cff;
+
+                              box-shadow: 0 0 8px rgba(139, 44, 255, 0.22);
+
+                    }
+
+                    .field-icon {
+
+                              width: 25px;
+
+                              height: 25px;
+
+                              flex-shrink: 0;
+
+                              margin-right: 12px;
+
+                              color: #ddd;
+
+                    }
+
+                    .input-wrapper input {
+
+                              flex: 1;
+
+                              min-width: 0;
+
+                              height: 100%;
+
+                              background: transparent;
+
+                              border: none;
+
+                              outline: none;
+
+                              color: #fff;
+
+                              font-size: 17px;
+
+                    }
+
+                    .input-wrapper input::placeholder {
+
+                              color: #aaa;
+
+                    }
+
+                    .toggle-password {
+
+                              width: 36px;
+
+                              height: 36px;
+
+                              display: grid;
+
+                              place-items: center;
+
+                              flex-shrink: 0;
+
+                              background: transparent;
+
+                              border: none;
+
+                              color: #ddd;
+
+                              cursor: pointer;
+
+                              padding: 5px;
+
+                    }
+
+                    .toggle-password svg {
+
+                              width: 22px;
+
+                              height: 22px;
+
+                              display: block;
+
+                              fill: none;
+
+                              stroke: currentColor;
+
+                              stroke-width: 1.8;
+
+                              stroke-linecap: round;
+
+                              stroke-linejoin: round;
+
+                    }
+
+                    .toggle-password svg[hidden] {
+
+                              display: none;
+
+                    }
+
+                    /* Remember me and forgot password */
+
+                    .login-options {
+
+                              display: flex;
+
+                              align-items: center;
+
+                              justify-content: space-between;
+
+                              gap: 12px;
+
+                              margin: 4px 0 22px;
+
+                              font-size: 16px;
+
+                    }
+
+                    .remember-option {
+
+                              display: flex;
+
+                              align-items: center;
+
+                              gap: 9px;
+
+                              cursor: pointer;
+
+                    }
+
+                    .remember-option input {
+
+                              width: 21px;
+
+                              height: 21px;
+
+                              accent-color: #8b2cff;
+
+                              cursor: pointer;
+
+                    }
+
+                    a {
+
+                              color: #00d9ff;
+
+                              text-decoration: none;
+
+                    }
+
+                    a:hover {
+
+                              text-decoration: underline;
+
+                    }
+
+                    /* Login button */
+
+                    .login-button {
+
+                              width: 100%;
+
+                              height: 62px;
+
+                              display: flex;
+
+                              align-items: center;
+
+                              justify-content: center;
+
+                              gap: 12px;
+
+                              background: #ff0730;
+
+                              color: #fff;
+
+                              border: none;
+
+                              border-radius: 32px;
+
+                              font-size: 21px;
+
+                              font-weight: 700;
+
+                              cursor: pointer;
+
+                              transition: background 0.2s ease;
+
+                    }
+
+                    .login-button:hover {
+
+                              background: #e60027;
+
+                    }
+
+                    .login-icon {
+
+                              width: 24px;
+
+                              height: 24px;
+
+                    }
+
+                    /* Divider */
+
+                    .divider {
+
+                              display: flex;
+
+                              align-items: center;
+
+                              gap: 12px;
+
+                              margin: 22px 0;
+
+                              color: #ccc;
+
+                              font-size: 17px;
+
+                    }
+
+                    .divider::before,
+
+                    .divider::after {
+
+                              content: "";
+
+                              flex: 1;
+
+                              height: 1px;
+
+                              background: #393939;
+
+                    }
+
+                    /* Bottom links */
+
+                    .bottom-links {
+
+                              text-align: center;
+
+                              font-size: 17px;
+
+                              line-height: 1.6;
+
+                    }
+
+                    .bottom-links p {
+
+                              margin: 12px 0;
+
+                    }
+
+                    .google-button {
+
+                              width: 100%;
+
+                              min-height: 54px;
+
+                              display: flex;
+
+                              align-items: center;
+
+                              justify-content: center;
+
+                              gap: 12px;
+
+                              background: transparent;
+
+                              border: 1px solid #8b2cff;
+
+                              border-radius: 30px;
+
+                              color: #fff;
+
+                              font-size: 17px;
+
+                              cursor: pointer;
+
+                    }
+
+                    .google-button:hover {
+
+                              background: #141020;
+
+                    }
+
+                    .google-g {
+
+                              font-size: 25px;
+
+                              font-weight: bold;
+
+                              background: conic-gradient(
+
+                                        from -45deg,
+
+                                        #4285f4 0deg 90deg,
+
+                                        #34a853 90deg 180deg,
+
+                                        #fbbc05 180deg 270deg,
+
+                                        #ea4335 270deg 360deg
+
+                              );
+
+                              color: transparent;
+
+                              background-clip: text;
+
+                              -webkit-background-clip: text;
+
+                    }
+
+                    /* Laptop screens */
+
+                    @media (max-width: 1100px) {
+
+                              .main-container {
+
+                                        grid-template-columns: minmax(0, 1fr)
+
+                                                                                              minmax(360px, 1.2fr)
+
+                                                                                              minmax(0, 1fr);
+
+                                        gap: 20px;
+
+                                        padding-left: 3%;
+
+                                        padding-right: 3%;
+
+                              }
+
+                              .side-image {
+
+                                        width: 260px;
+
+                                        height: 260px;
+
+                              }
+
+                              .side-caption {
+
+                                        font-size: 18px;
+
+                              }
+
+                              .login-box {
+
+                                        padding: 22px 24px;
+
+                              }
+
+                              .form-header h1 {
+
+                                        font-size: 27px;
+
+                              }
+
+                    }
+
+                    /* Mobile and tablet */
+
+                    @media (max-width: 800px) {
+
+                              .header {
+
+                                        height: 70px;
+
+                                        padding-left: 20px;
+
+                              }
+
+                              .header-logo {
+
+                                        width: 150px;
+
+                                        height: 52px;
+
+                              }
+
+                              .main-container {
+
+                                        display: flex;
+
+                                        flex-direction: column;
+
+                                        padding: 25px 18px;
+
+                                        gap: 25px;
+
+                              }
+
+                              .side-section {
+
+                                        display: none;
+
+                              }
+
+                              .login-box {
+
+                                        max-width: 500px;
+
+                                        padding: 24px;
+
+                              }
+
+                              .form-logo {
+
+                                        width: 165px;
+
+                                        height: 62px;
+
+                              }
+
+                              .form-header h1 {
+
+                                        font-size: 26px;
+
+                              }
+
+                              .form-group label {
+
+                                        font-size: 16px;
+
+                              }
+
+                              .input-wrapper {
+
+                                        height: 54px;
+
+                              }
+
+                              .login-button {
+
+                                        height: 54px;
+
+                                        font-size: 18px;
+
+                              }
+
+                    }
+
+                    /* Short desktop screens */
+
+                    @media (max-height: 800px) and (min-width: 801px) {
+
+                              .main-container {
+
+                                        padding-top: 18px;
+
+                                        padding-bottom: 18px;
+
+                              }
+
+                              .side-image {
+
+                                        width: 270px;
+
+                                        height: 270px;
+
+                              }
+
+                              .login-box {
+
+                                        padding-top: 15px;
+
+                                        padding-bottom: 15px;
+
+                              }
+
+                              .form-header {
+
+                                        margin-bottom: 17px;
+
+                              }
+
+                              .form-logo {
+
+                                        height: 55px;
+
+                              }
+
+                              .form-header h1 {
+
+                                        font-size: 27px;
+
+                              }
+
+                              .form-group {
+
+                                        margin-bottom: 14px;
+
+                              }
+
+                              .input-wrapper {
+
+                                        height: 52px;
+
+                              }
+
+                              .login-options {
+
+                                        margin-bottom: 16px;
+
+                              }
+
+                              .login-button {
+
+                                        height: 54px;
+
+                              }
+
+                              .divider {
+
+                                        margin: 15px 0;
+
+                              }
+
+                              .bottom-links p {
+
+                                        margin: 8px 0;
+
+                              }
+
+                    }
+
+          </style>
+
+</head>
+
+<body>
+
+          <!-- Header -->
+
+          <header class="header">
+
+                    <a href="/" aria-label="Shadast home">
+
+                              <img
+
+                                        class="header-logo"
+
+                                        src="{{ url_for('static', filename='image/shadast-logo.png') }}"
+
+                                        alt="Shadast Logo">
+
+                    </a>
+
+          </header>
+
+          <main class="main-container">
+
+                    <!-- Left visual -->
+
+                    <section class="side-section">
+
+                              <img
+
+                                        class="side-image"
+
+                                        src="{{ url_for('static', filename='image/rainbow-swirl.png') }}"
+
+                                        alt="Colourful rainbow swirl">
+
+                              <p class="side-caption">Discover your perfect colours</p>
+
+                    </section>
+
+                    <!-- Login form -->
+
+                    <section class="login-box">
+
+                              <div class="form-header">
+
+                                        <img
+
+                                                  class="form-logo"
+
+                                                  src="{{ url_for('static', filename='image/shadast-logo.png') }}"
+
+                                                  alt="Shadast Logo">
+
+                                        <h1>Welcome <span>Back!</span></h1>
+
+                                        <p>Sign in to continue your colour journey</p>
+
+                                        <!-- Flash messages - ADDED -->
+
+                                        {% with messages = get_flashed_messages(with_categories=true) %}
+
+                                                  {% if messages %}
+
+                                                            {% for category, message in messages %}
+
+                                                                      <div class="flash-message {{ category }}">
+
+                                                                                {{ message }}
+
+                                                                      </div>
+
+                                                            {% endfor %}
+
+                                                  {% endif %}
+
+                                        {% endwith %}
+
+                              </div>
+
+                              <form action="/login" method="POST">
+
+                                        <!-- Email -->
+
+                                        <div class="form-group">
+
+                                                  <label for="email">Email Address</label>
+
+                                                  <div class="input-wrapper">
+
+                                                            <svg class="field-icon"
+
+                                                                          viewBox="0 0 24 24"
+
+                                                                          fill="none"
+
+                                                                          stroke="currentColor"
+
+                                                                          stroke-width="2"
+
+                                                                          aria-hidden="true">
+
+                                                                      <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+
+                                                                      <path d="m3 7 9 6 9-6"></path>
+
+                                                            </svg>
+
+                                                            <input
+
+                                                                      type="email"
+
+                                                                      id="email"
+
+                                                                      name="email"
+
+                                                                      placeholder="Enter your email"
+
+                                                                      autocomplete="email"
+
+                                                                      required>
+
+                                                  </div>
+
+                                        </div>
+
+                                        <!-- Password -->
+
+                                        <div class="form-group">
+
+                                                  <label for="password">Password</label>
+
+                                                  <div class="input-wrapper">
+
+                                                            <svg class="field-icon"
+
+                                                                          viewBox="0 0 24 24"
+
+                                                                          fill="none"
+
+                                                                          stroke="currentColor"
+
+                                                                          stroke-width="2"
+
+                                                                          aria-hidden="true">
+
+                                                                      <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+
+                                                                      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+
+                                                            </svg>
+
+                                                            <input
+
+                                                                      type="password"
+
+                                                                      id="password"
+
+                                                                      name="password"
+
+                                                                      placeholder="Enter your password"
+
+                                                                      autocomplete="current-password"
+
+                                                                      required>
+
+                                                            <button
+
+                                                                      class="toggle-password"
+
+                                                                      type="button"
+
+                                                                      id="togglePassword"
+
+                                                                      aria-label="Show password"
+
+                                                                      aria-pressed="false"
+
+                                                                      title="Show or hide password">
+
+                                                                      <svg id="eyeOpen" viewBox="0 0 24 24" aria-hidden="true">
+
+                                                                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+
+                                                                                <circle cx="12" cy="12" r="3"></circle>
+
+                                                                      </svg>
+
+                                                                      <svg id="eyeClosed" viewBox="0 0 24 24" aria-hidden="true" hidden>
+
+                                                                                <path d="M3 3l18 18"></path>
+
+                                                                                <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path>
+
+                                                                                <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15.8 15.8 0 0 1-3.1 3.9"></path>
+
+                                                                                <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.6 10.6 0 0 0 4-.8"></path>
+
+                                                                      </svg>
+
+                                                            </button>
+
+                                                  </div>
+
+                                        </div>
+
+                                        <!-- Remember me / Forgot password -->
+
+                                        <div class="login-options">
+
+                                                  <label class="remember-option">
+
+                                                            <input type="checkbox" name="remember">
+
+                                                            <span>Remember Me</span>
+
+                                                  </label>
+
+                                                  <a href="/forgot-password">Forgot Password?</a>
+
+                                        </div>
+
+                                        <!-- Login -->
+
+                                        <button class="login-button" type="submit">
+
+                                                  <svg class="login-icon"
+
+                                                                viewBox="0 0 24 24"
+
+                                                                fill="none"
+
+                                                                stroke="currentColor"
+
+                                                                stroke-width="2.5"
+
+                                                                stroke-linecap="round"
+
+                                                                stroke-linejoin="round"
+
+                                                                aria-hidden="true">
+
+                                                            <path d="M10 17l5-5-5-5"></path>
+
+                                                            <path d="M15 12H3"></path>
+
+                                                            <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path>
+
+                                                  </svg>
+
+                                                  Login
+
+                                        </button>
+
+                              </form>
+
+                              <div class="divider">or</div>
+
+                              <!-- Google sign-in visual -->
+
+                              <button class="google-button" type="button" id="googleButton">
+
+                                        <span class="google-g" aria-hidden="true">G</span>
+
+                                        Continue with Google
+
+                              </button>
+
+                              <div class="bottom-links">
+
+                                        <p>
+
+                                                  Don't have an account?
+
+                                                  <a href="/register">Register</a>
+
+                                        </p>
+
+                                        <p>
+
+                                                  <a href="/">← Back to Home</a>
+
+                                        </p>
+
+                              </div>
+
+                    </section>
+
+                    <!-- Right visual -->
+
+                    <section class="side-section">
+
+                              <img
+
+                                        class="side-image"
+
+                                        src="{{ url_for('static', filename='image/colour-modules.png') }}"
+
+                                        alt="Shadast colour recommendation modules">
+
+                              <p class="side-caption">Smart Colour Recommendations</p>
+
+                    </section>
+
+          </main>
+
+          <script>
+
+                    // Show or hide the password with an eye icon
+
+                    const passwordInput = document.getElementById("password");
+
+                    const togglePassword = document.getElementById("togglePassword");
+
+                    const eyeOpen = document.getElementById("eyeOpen");
+
+                    const eyeClosed = document.getElementById("eyeClosed");
+
+                    togglePassword.addEventListener("click", function () {
+
+                              const isHidden = passwordInput.type === "password";
+
+                              passwordInput.type = isHidden ? "text" : "password";
+
+                              eyeOpen.hidden = !isHidden;
+
+                              eyeClosed.hidden = isHidden;
+
+                              togglePassword.setAttribute(
+
+                                        "aria-label",
+
+                                        isHidden ? "Hide password" : "Show password"
+
+                              );
+
+                              togglePassword.setAttribute("aria-pressed", String(isHidden));
+
+                    });
+
+                    // Google sign-in will be connected later
+
+                    document.getElementById("googleButton").addEventListener("click", function () {
+
+                              alert("Google sign-in will be implemented in a later step.");
+
+                    });
+
+          </script>
+
+</body>
+
+</html>
