@@ -1,11 +1,6 @@
 import hashlib
 
-
 import os
-
-from dotenv import load_dotenv
-
-load_dotenv()
 
 import secrets
 
@@ -28,9 +23,6 @@ import re
 from datetime import date, datetime
 
 from functools import wraps
-from urllib import error as urllib_error, parse as urllib_parse, request as urllib_request
-from concurrent.futures import ThreadPoolExecutor
-import threading
 
 from flask import (
 
@@ -151,50 +143,6 @@ Shadast Team
             smtp.login(username, password)
 
             smtp.send_message(message)
-
-def send_registration_otp_email(recipient, otp):
-    server = app.config["SMTP_SERVER"]
-    port = app.config["SMTP_PORT"]
-    username = app.config["SMTP_USERNAME"]
-    password = app.config["SMTP_PASSWORD"]
-    sender = app.config["MAIL_SENDER"] or username
-
-    if not all([server, username, password, sender]):
-        raise RuntimeError("SMTP email settings are not configured.")
-
-    message = EmailMessage()
-    message["Subject"] = "Your Shadast Registration OTP"
-    message["From"] = sender
-    message["To"] = recipient
-
-    message.set_content(
-        f"""Hello,
-
-Welcome to Shadast!
-
-Your email verification OTP is: {otp}
-
-This code expires in 5 minutes.
-
-If you did not request this registration, please ignore this email.
-
-Regards,
-Shadast Team
-"""
-    )
-
-    if app.config["SMTP_USE_SSL"]:
-        with smtplib.SMTP_SSL(server, port, timeout=20) as smtp:
-            smtp.login(username, password)
-            smtp.send_message(message)
-    else:
-        with smtplib.SMTP(server, port, timeout=20) as smtp:
-            smtp.ehlo()
-            smtp.starttls()
-            smtp.ehlo()
-            smtp.login(username, password)
-            smtp.send_message(message)
-
 
 IS_PRODUCTION = os.getenv(
 
@@ -386,151 +334,6 @@ def home():
 
     return render_template("home.html")
 
-@app.route("/api/register/send-otp", methods=["POST"])
-def send_registration_otp():
-    data = request.get_json(silent=True) or {}
-    full_name = str(data.get("fullname", "")).strip()
-    email = str(data.get("email", "")).strip().lower()
-    password = data.get("password", "")
-    confirm_password = data.get("confirm_password", "")
-
-    if not full_name or not email or not password or not confirm_password:
-        return api_error("Please complete all registration fields.")
-    if len(full_name) > 150:
-        return api_error("Your name is too long.")
-    if not EMAIL_PATTERN.fullmatch(email):
-        return api_error("Please enter a valid email address.")
-    if password != confirm_password:
-        return api_error("Passwords do not match.")
-    if len(password) < 8 or not re.search(r"[A-Z]", password) or not re.search(r"[a-z]", password) or not re.search(r"\d", password) or not re.search(r"[^A-Za-z0-9\s]", password):
-        return api_error("Password must contain at least 8 characters, including uppercase, lowercase, a number and a symbol.")
-
-    connection = get_db_or_none()
-    if connection is None:
-        return api_error("Unable to connect to the database. Please try again.", 503)
-
-    cursor = None
-    try:
-        cursor = connection.cursor(dictionary=True)
-        cursor.execute("SELECT id FROM users WHERE email = %s LIMIT 1", (email,))
-        if cursor.fetchone():
-            return api_error("This email is already registered.", 409)
-
-        cursor.execute(
-            "SELECT last_sent_at FROM pending_registrations WHERE email = %s LIMIT 1",
-            (email,)
-        )
-        existing = cursor.fetchone()
-        if existing and existing.get("last_sent_at"):
-            cursor.execute(
-                "SELECT TIMESTAMPDIFF(SECOND, %s, NOW()) AS elapsed",
-                (existing["last_sent_at"],)
-            )
-            elapsed_row = cursor.fetchone()
-            elapsed = elapsed_row["elapsed"] if elapsed_row else 60
-            if elapsed < 60:
-                return api_error(f"Please wait {60 - max(0, elapsed)} seconds before requesting another OTP.", 429)
-
-        otp = f"{secrets.randbelow(1000000):06d}"
-        otp_hash = hashlib.sha256(otp.encode("utf-8")).hexdigest()
-        password_hash = generate_password_hash(password)
-
-        cursor.execute(
-            """
-            INSERT INTO pending_registrations
-                (full_name, email, password_hash, otp_hash, expires_at, attempts, last_sent_at)
-            VALUES (%s, %s, %s, %s, DATE_ADD(NOW(), INTERVAL 5 MINUTE), 0, NOW())
-            ON DUPLICATE KEY UPDATE
-                full_name = VALUES(full_name),
-                password_hash = VALUES(password_hash),
-                otp_hash = VALUES(otp_hash),
-                expires_at = VALUES(expires_at),
-                attempts = 0,
-                last_sent_at = NOW()
-            """,
-            (full_name, email, password_hash, otp_hash)
-        )
-        connection.commit()
-
-        try:
-            send_registration_otp_email(email, otp)
-        except Exception:
-            app.logger.exception("Registration OTP email could not be sent.")
-            cursor.execute("DELETE FROM pending_registrations WHERE email = %s", (email,))
-            connection.commit()
-            return api_error("Could not send the verification email. Please check your email settings and try again.", 503)
-
-        session.pop("verified_registration_email", None)
-        return no_store_json({
-            "success": True,
-            "message": "A 6-digit verification code has been sent to your email."
-        })
-    except Exception:
-        connection.rollback()
-        app.logger.exception("Registration OTP request failed.")
-        return api_error("Could not send the verification code right now.", 500)
-    finally:
-        close_db_resources(cursor, connection)
-
-
-@app.route("/api/register/verify-otp", methods=["POST"])
-def verify_registration_otp():
-    data = request.get_json(silent=True) or {}
-    email = str(data.get("email", "")).strip().lower()
-    otp = str(data.get("otp", "")).strip()
-
-    if not EMAIL_PATTERN.fullmatch(email) or not re.fullmatch(r"\d{6}", otp):
-        return api_error("Enter the 6-digit verification code.")
-
-    connection = get_db_or_none()
-    if connection is None:
-        return api_error("Unable to connect to the database. Please try again.", 503)
-
-    cursor = None
-    try:
-        cursor = connection.cursor(dictionary=True)
-        cursor.execute(
-            """
-            SELECT otp_hash, expires_at, attempts
-            FROM pending_registrations
-            WHERE email = %s
-            LIMIT 1
-            """,
-            (email,)
-        )
-        pending = cursor.fetchone()
-
-        if not pending:
-            return api_error("Please request a new verification code.", 404)
-        if pending["expires_at"] <= datetime.now():
-            cursor.execute("DELETE FROM pending_registrations WHERE email = %s", (email,))
-            connection.commit()
-            return api_error("This verification code has expired. Please request a new one.", 400)
-        if int(pending["attempts"] or 0) >= 5:
-            return api_error("You have used all 5 attempts. Please request a new code.", 429)
-
-        submitted_hash = hashlib.sha256(otp.encode("utf-8")).hexdigest()
-        if not secrets.compare_digest(submitted_hash, pending["otp_hash"]):
-            cursor.execute(
-                "UPDATE pending_registrations SET attempts = attempts + 1 WHERE email = %s",
-                (email,)
-            )
-            connection.commit()
-            return api_error("Incorrect verification code. Please try again.", 400)
-
-        session["verified_registration_email"] = email
-        return no_store_json({
-            "success": True,
-            "message": "Email verified successfully. You can now create your account."
-        })
-    except Exception:
-        connection.rollback()
-        app.logger.exception("Registration OTP verification failed.")
-        return api_error("Could not verify the code right now.", 500)
-    finally:
-        close_db_resources(cursor, connection)
-
-
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "GET":
@@ -538,13 +341,37 @@ def register():
 
     full_name = request.form.get("fullname", "").strip()
     email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+    confirm_password = request.form.get("confirm_password", "")
 
-    if not full_name or not email:
-        flash("Please complete all registration fields.", "error")
+    if not full_name or not email or not password or not confirm_password:
+        flash("Please fill in all fields.", "error")
         return redirect(url_for("register"))
 
-    if session.get("verified_registration_email") != email:
-        flash("Please verify your email address before creating your account.", "error")
+    if len(full_name) > 150:
+        flash("Your name is too long.", "error")
+        return redirect(url_for("register"))
+
+    if not EMAIL_PATTERN.fullmatch(email):
+        flash("Please enter a valid email address.", "error")
+        return redirect(url_for("register"))
+
+    if password != confirm_password:
+        flash("Passwords do not match.", "error")
+        return redirect(url_for("register"))
+
+    if (
+        len(password) < 8
+        or not re.search(r"[A-Z]", password)
+        or not re.search(r"[a-z]", password)
+        or not re.search(r"\d", password)
+        or not re.search(r"[^A-Za-z0-9\s]", password)
+    ):
+        flash(
+            "Password must be at least 8 characters and include an uppercase "
+            "letter, a lowercase letter, a number, and a symbol.",
+            "error",
+        )
         return redirect(url_for("register"))
 
     connection = get_db_or_none()
@@ -554,36 +381,18 @@ def register():
 
     cursor = None
     try:
-        cursor = connection.cursor(dictionary=True)
-        cursor.execute(
-            """
-            SELECT full_name, email, password_hash
-            FROM pending_registrations
-            WHERE email = %s AND expires_at > NOW()
-            LIMIT 1
-            """,
-            (email,)
-        )
-        pending = cursor.fetchone()
-
-        if not pending or pending["email"] != email:
-            session.pop("verified_registration_email", None)
-            flash("Your verification has expired. Please request a new OTP.", "error")
-            return redirect(url_for("register"))
-
+        cursor = connection.cursor()
         cursor.execute(
             """
             INSERT INTO users (full_name, email, password_hash)
             VALUES (%s, %s, %s)
             """,
-            (pending["full_name"], pending["email"], pending["password_hash"])
+            (full_name, email, generate_password_hash(password)),
         )
-        cursor.execute("DELETE FROM pending_registrations WHERE email = %s", (email,))
         connection.commit()
-
-        session.pop("verified_registration_email", None)
         flash("Account created successfully! You can now log in.", "success")
         return redirect(url_for("login"))
+
     except Exception as error:
         connection.rollback()
         if getattr(error, "errno", None) == 1062:
@@ -592,8 +401,11 @@ def register():
             app.logger.exception("Registration failed")
             flash("Registration failed. Please try again.", "error")
         return redirect(url_for("register"))
+
     finally:
         close_db_resources(cursor, connection)
+
+
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -1226,8 +1038,6 @@ def user_profile_api():
 
                 "savedAt": saved_at,
 
-                "analysisCount": max(0, int(stored_profile.get("analysisCount", 0) or 0)),
-
                 "hasSavedProfile": profile_row is not None,
 
             }
@@ -1263,8 +1073,6 @@ def user_profile_api():
             "bio": stored_profile.get("bio", ""),
 
             "profilePhoto": stored_profile.get("profilePhoto", ""),
-
-            "analysisCount": max(0, int(stored_profile.get("analysisCount", 0) or 0)),
 
         }
 
@@ -1548,77 +1356,6 @@ def user_profile_api():
 
 # -----------------------------------------------------------------------------
 
-@app.route("/api/profile/analysis", methods=["POST"])
-@login_required
-def increment_profile_analysis_count_api():
-    """Record one successfully completed colour or image analysis."""
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict) or data.get("source") not in {"colour", "image"}:
-        return api_error("Invalid analysis event.")
-
-    user_id = session["user_id"]
-    connection = get_db_or_none()
-    if connection is None:
-        return api_error("Database connection unavailable.", 503)
-
-    cursor = None
-    try:
-        cursor = connection.cursor(dictionary=True)
-
-        # Lock the owning account row so simultaneous analysis events are not lost.
-        cursor.execute(
-            "SELECT id FROM users WHERE id = %s FOR UPDATE",
-            (user_id,)
-        )
-        if cursor.fetchone() is None:
-            return api_error("Your account could not be found. Please log in again.", 401)
-
-        cursor.execute(
-            """
-            SELECT profile_json
-            FROM user_profiles
-            WHERE user_id = %s
-            LIMIT 1
-            FOR UPDATE
-            """,
-            (user_id,)
-        )
-        profile_row = cursor.fetchone()
-        stored_profile = load_profile_json(profile_row)
-
-        try:
-            current_count = int(stored_profile.get("analysisCount", 0) or 0)
-        except (TypeError, ValueError, OverflowError):
-            current_count = 0
-        current_count = max(0, current_count) + 1
-        stored_profile["analysisCount"] = current_count
-
-        cursor.execute(
-            """
-            INSERT INTO user_profiles (user_id, profile_json)
-            VALUES (%s, %s)
-            ON DUPLICATE KEY UPDATE
-                profile_json = VALUES(profile_json)
-            """,
-            (user_id, json.dumps(stored_profile, ensure_ascii=False))
-        )
-        connection.commit()
-
-        return no_store_json({
-            "success": True,
-            "analysisCount": current_count,
-            "message": "Analysis counted successfully."
-        })
-
-    except Exception:
-        connection.rollback()
-        app.logger.exception("Could not update the user's analysis count")
-        return api_error("Could not update your analysis count right now.", 500)
-
-    finally:
-        close_db_resources(cursor, connection)
-
-
 @app.route("/api/profile/password", methods=["POST"])
 
 @login_required
@@ -1811,11 +1548,7 @@ DEFAULT_SETTINGS = {
 
 }
 
-ALLOWED_LANGUAGES = {
-    "en", "si", "ta", "hi", "ar", "bn", "ur", "zh-CN",
-    "ja", "ko", "fr", "es", "de", "it", "pt", "ru",
-    "nl", "tr", "id", "ms", "th", "vi", "pl", "sv", "el",
-}
+ALLOWED_LANGUAGES = {"en", "si", "ta"}
 
 ALLOWED_ACCENT_COLOURS = {
 
@@ -2028,123 +1761,6 @@ def user_settings_api():
 # LOGOUT
 
 # -----------------------------------------------------------------------------
-
-
-# -----------------------------------------------------------------------------
-# NO-KEY GOOGLE WEB TRANSLATION BRIDGE (UNOFFICIAL)
-# -----------------------------------------------------------------------------
-# This endpoint uses Google's public web translation endpoint, not the official
-# Google Cloud Translation API. It requires no account or API key, but Google
-# may rate-limit or change the endpoint without notice. For production use an
-# official translation service or reviewed static translations.
-
-GOOGLE_WEB_LANGUAGE_CODES = {
-    "en": "en", "si": "si", "ta": "ta", "hi": "hi", "ar": "ar",
-    "bn": "bn", "ur": "ur", "zh-CN": "zh-CN", "ja": "ja", "ko": "ko",
-    "fr": "fr", "es": "es", "de": "de", "it": "it", "pt": "pt",
-    "ru": "ru", "nl": "nl", "tr": "tr", "id": "id", "ms": "ms",
-    "th": "th", "vi": "vi", "pl": "pl", "sv": "sv", "el": "el",
-}
-
-_GOOGLE_TRANSLATION_CACHE = {}
-_GOOGLE_TRANSLATION_CACHE_LOCK = threading.Lock()
-_GOOGLE_TRANSLATION_CACHE_LIMIT = 5000
-
-
-def _google_web_translate_one(text, target_language):
-    """Translate one UI string through Google's undocumented web endpoint."""
-    cache_key = (target_language, text)
-    with _GOOGLE_TRANSLATION_CACHE_LOCK:
-        cached = _GOOGLE_TRANSLATION_CACHE.get(cache_key)
-    if cached is not None:
-        return cached
-
-    query = urllib_parse.urlencode({
-        "client": "dict-chrome-ex",
-        "sl": "en",
-        "tl": target_language,
-        "q": text,
-    })
-    # This GET endpoint is used by Google's web dictionary/translation clients.
-    url = "https://translate.googleapis.com/translate_a/t?" + query
-    outgoing = urllib_request.Request(
-        url,
-        headers={
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
-            "Accept": "application/json,text/plain,*/*",
-        },
-        method="GET",
-    )
-    try:
-        with urllib_request.urlopen(outgoing, timeout=15) as upstream:
-            payload = json.loads(upstream.read().decode("utf-8"))
-    except urllib_error.HTTPError as error:
-        app.logger.warning("Public web translator returned HTTP %s", error.code)
-        if error.code == 429:
-            raise RuntimeError("The free web translator is temporarily rate-limiting requests. Please wait and try again.") from error
-        raise RuntimeError(f"The free web translator returned HTTP {error.code}.") from error
-    except (urllib_error.URLError, TimeoutError, OSError) as error:
-        app.logger.warning("Public web translator could not be reached.")
-        raise RuntimeError("Could not connect to the online translator. Check your internet connection.") from error
-    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
-        app.logger.warning("Public web translator returned an unreadable response.")
-        raise RuntimeError("The online translator returned an invalid response.") from error
-
-    translated = None
-    # The dict-chrome-ex endpoint normally returns [[translated, detected_lang]].
-    if (isinstance(payload, list) and payload and isinstance(payload[0], list)
-            and payload[0] and isinstance(payload[0][0], str)):
-        translated = payload[0][0]
-    # Keep a compatible parser for Google's alternate segmented JSON shape.
-    elif isinstance(payload, list) and payload and isinstance(payload[0], list):
-        translated = "".join(
-            segment[0]
-            for segment in payload[0]
-            if isinstance(segment, list) and segment and isinstance(segment[0], str)
-        )
-    translated = translated.strip() if isinstance(translated, str) else ""
-    if not translated:
-        raise RuntimeError("The online translator returned an empty translation.")
-
-    with _GOOGLE_TRANSLATION_CACHE_LOCK:
-        if len(_GOOGLE_TRANSLATION_CACHE) >= _GOOGLE_TRANSLATION_CACHE_LIMIT:
-            _GOOGLE_TRANSLATION_CACHE.clear()
-        _GOOGLE_TRANSLATION_CACHE[cache_key] = translated
-    return translated
-
-
-@app.route("/api/translate", methods=["POST"])
-@login_required
-def translate_interface_api():
-    """Translate small interface batches without requiring a provider account."""
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return api_error("Invalid translation request.")
-
-    language = data.get("language")
-    texts = data.get("texts")
-    if language not in GOOGLE_WEB_LANGUAGE_CODES or language == "en":
-        return api_error("Unsupported target language.")
-    if not isinstance(texts, list) or not texts or len(texts) > 25:
-        return api_error("A translation request must contain between 1 and 25 text items.")
-    if any(not isinstance(value, str) or not value.strip() or len(value) > 1500 for value in texts):
-        return api_error("Each translation text must be non-empty and under 1,500 characters.")
-    if sum(len(value) for value in texts) > 4500:
-        return api_error("The translation batch is too large. Please try again.")
-
-    target_language = GOOGLE_WEB_LANGUAGE_CODES[language]
-    try:
-        # Two workers keep the no-key public endpoint's request rate conservative.
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            translated_texts = list(pool.map(
-                lambda value: _google_web_translate_one(value, target_language),
-                texts,
-            ))
-    except RuntimeError as error:
-        return api_error(str(error), 503)
-
-    return no_store_json({"translations": translated_texts, "language": language})
-
 
 # -------------------- DELETE USER ACCOUNT --------------------
 
