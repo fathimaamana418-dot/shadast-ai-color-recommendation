@@ -56,6 +56,17 @@ from db import get_db_connection
 
 app = Flask(__name__, template_folder="flask_templates")
 
+@app.route("/sitemap.xml")
+def sitemap():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://shadast.ethiodeploy.app/</loc>
+  </url>
+</urlset>
+"""
+    return app.response_class(xml, mimetype="application/xml")
+
 # -------------------- PASSWORD RESET EMAIL --------------------
 
 app.config["SMTP_SERVER"] = os.getenv("SHADAST_SMTP_SERVER", "")
