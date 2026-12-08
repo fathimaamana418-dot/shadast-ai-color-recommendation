@@ -2,10 +2,6 @@ import hashlib
 
 import os
 
-from dotenv import load_dotenv
-
-load_dotenv()
-
 import secrets
 
 import smtplib
@@ -48,6 +44,7 @@ from flask import (
 
 )
 
+from authlib.integrations.flask_client import OAuth
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from db import get_db_connection
@@ -59,17 +56,6 @@ from db import get_db_connection
 # -----------------------------------------------------------------------------
 
 app = Flask(__name__, template_folder="flask_templates")
-
-@app.route("/sitemap.xml")
-def sitemap():
-    xml = """<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://shadast.ethiodeploy.app/</loc>
-  </url>
-</urlset>
-"""
-    return app.response_class(xml, mimetype="application/xml")
 
 # -------------------- PASSWORD RESET EMAIL --------------------
 
@@ -197,6 +183,24 @@ app.config.update(
 
     PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 7,
 
+)
+
+# Google OpenID Connect configuration. Credentials are stored only in the
+# hosting provider's environment variables, never in source code.
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+GOOGLE_REDIRECT_URI = os.getenv(
+    "GOOGLE_REDIRECT_URI",
+    "https://shadast.ethiodeploy.app/auth/google/callback",
+).strip()
+
+oauth = OAuth(app)
+google = oauth.register(
+    name="google",
+    client_id=GOOGLE_CLIENT_ID,
+    client_secret=GOOGLE_CLIENT_SECRET,
+    server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
+    client_kwargs={"scope": "openid email profile"},
 )
 
 # -----------------------------------------------------------------------------
@@ -348,6 +352,122 @@ def profile_name_defaults(full_name):
 def home():
 
     return render_template("home.html")
+
+
+@app.route("/sitemap.xml")
+def sitemap():
+    """Expose the public Shadast homepage to search engine crawlers."""
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://shadast.ethiodeploy.app/</loc>
+  </url>
+</urlset>
+"""
+    return app.response_class(xml, mimetype="application/xml")
+
+
+@app.route("/auth/google")
+def google_login():
+    """Start Google's OpenID Connect sign-in flow."""
+    if not GOOGLE_CLIENT_ID or not GOOGLE_CLIENT_SECRET:
+        flash("Google sign-in is not configured yet. Please use email login.", "error")
+        return redirect(url_for("login"))
+
+    try:
+        return google.authorize_redirect(GOOGLE_REDIRECT_URI)
+    except Exception:
+        app.logger.exception("Could not start Google sign-in")
+        flash("Google sign-in could not be started. Please try again.", "error")
+        return redirect(url_for("login"))
+
+
+@app.route("/auth/google/callback")
+def google_callback():
+    """Validate Google's OIDC response and sign the user into Shadast."""
+    connection = None
+    cursor = None
+
+    try:
+        if not GOOGLE_CLIENT_ID or not GOOGLE_CLIENT_SECRET:
+            flash("Google sign-in is not configured yet. Please use email login.", "error")
+            return redirect(url_for("login"))
+
+        token = google.authorize_access_token()
+        userinfo = token.get("userinfo")
+        if not userinfo:
+            userinfo = google.userinfo(token=token)
+
+        email = str(userinfo.get("email", "")).strip().lower()
+        full_name = str(userinfo.get("name", "")).strip()
+        email_verified = userinfo.get("email_verified")
+
+        if email_verified is not True and str(email_verified).lower() != "true":
+            flash("Google did not confirm this email address. Please use email login.", "error")
+            return redirect(url_for("login"))
+
+        if not EMAIL_PATTERN.fullmatch(email):
+            flash("Google did not return a valid email address. Please try again.", "error")
+            return redirect(url_for("login"))
+
+        if not full_name:
+            full_name = email.split("@", 1)[0]
+        full_name = full_name[:150]
+
+        connection = get_db_or_none()
+        if connection is None:
+            flash("Unable to connect to the database. Please try again.", "error")
+            return redirect(url_for("login"))
+
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT id, full_name, email FROM users WHERE email = %s LIMIT 1",
+            (email,),
+        )
+        user = cursor.fetchone()
+
+        if user is None:
+            # Create a Google-only account with a random, unknown password.
+            # The user continues to authenticate with Google, not this password.
+            random_password_hash = generate_password_hash(secrets.token_urlsafe(48))
+            cursor.execute(
+                """
+                INSERT INTO users (full_name, email, password_hash)
+                VALUES (%s, %s, %s)
+                """,
+                (full_name, email, random_password_hash),
+            )
+            connection.commit()
+            user_id = cursor.lastrowid
+            account_name = full_name
+            account_email = email
+        else:
+            # A verified Google email can also sign into an existing Shadast
+            # account with the same email address.
+            user_id = user["id"]
+            account_name = user.get("full_name") or full_name
+            account_email = user.get("email") or email
+
+        session.clear()
+        session["user_id"] = user_id
+        session["user_name"] = account_name
+        session["user_email"] = account_email
+        session.permanent = True
+        flash("Signed in with Google successfully!", "success")
+        return redirect(url_for("dashboard"))
+
+    except Exception:
+        if connection is not None:
+            try:
+                connection.rollback()
+            except Exception:
+                app.logger.exception("Could not roll back Google sign-in database operation")
+        app.logger.exception("Google sign-in failed")
+        flash("Google sign-in failed. Please try again or use email login.", "error")
+        return redirect(url_for("login"))
+
+    finally:
+        close_db_resources(cursor, connection)
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
