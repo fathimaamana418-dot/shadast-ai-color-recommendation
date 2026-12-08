@@ -8,7 +8,9 @@
 
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-         <title>Shadast | Colour Analysis</title>
+         <title>Sign In | Shadast</title>
+          <meta name="robots" content="noindex, nofollow">
+          <meta name="description" content="Sign in to your Shadast account to explore colour palettes and recommendations.">
 
         <link rel="icon" type="image/png"
           href="{{ url_for('static', filename='image/Circular Rainbow Splash Swirl.png') }}?v=4">
@@ -526,6 +528,7 @@
                     }
 
                     .google-button {
+                               text-decoration: none;
 
                               width: 100%;
 
@@ -1061,15 +1064,11 @@
 
                               <div class="divider">or</div>
 
-                              <!-- Google sign-in visual -->
-
-                              <button class="google-button" type="button" id="googleButton">
-
+                              <!-- Google sign-in connected to Flask OAuth -->
+                              <a class="google-button" href="/auth/google" id="googleButton">
                                         <span class="google-g" aria-hidden="true">G</span>
-
                                         Continue with Google
-
-                              </button>
+                              </a>
 
                               <div class="bottom-links">
 
@@ -1140,14 +1139,6 @@
                               );
 
                               togglePassword.setAttribute("aria-pressed", String(isHidden));
-
-                    });
-
-                    // Google sign-in will be connected later
-
-                    document.getElementById("googleButton").addEventListener("click", function () {
-
-                              alert("Google sign-in will be implemented in a later step.");
 
                     });
 

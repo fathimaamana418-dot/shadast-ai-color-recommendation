@@ -4,7 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shadast | Colour Analysis</title>
+    <title>Create Account | Shadast</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Create a Shadast account to save colour palettes and explore colour recommendations.">
     <link rel="icon" type="image/png"
           href="{{ url_for('static', filename='image/Circular Rainbow Splash Swirl.png') }}?v=1">
 
@@ -230,6 +232,31 @@
 
         .submit-button:hover {
             background: #e60027;
+        }
+
+        /* Google sign-in */
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 17px 0; color: #ccc; font-size: 15px;
+        }
+        .divider::before, .divider::after {
+            content: ""; flex: 1; height: 1px; background: #393939;
+        }
+        .google-button {
+            width: 100%; min-height: 50px; display: flex;
+            align-items: center; justify-content: center; gap: 12px;
+            padding: 10px 16px; border: 1px solid #7b2cff;
+            border-radius: 28px; color: #fff; background: #111;
+            font-size: 16px; font-weight: 700; text-decoration: none;
+            transition: background .2s ease, border-color .2s ease;
+        }
+        .google-button:hover {
+            background: #1b1025; border-color: #a65cff; text-decoration: none;
+        }
+        .google-g {
+            font-size: 24px; font-weight: 900; line-height: 1;
+            background: conic-gradient(from -45deg, #4285f4 0deg 90deg, #34a853 90deg 180deg, #fbbc05 180deg 270deg, #ea4335 270deg 360deg);
+            color: transparent; background-clip: text; -webkit-background-clip: text;
         }
 
         /* Login and home links */
@@ -500,6 +527,12 @@
 
             </form>
 
+            <div class="divider">or</div>
+            <a class="google-button" href="/auth/google" id="googleRegisterButton">
+                <span class="google-g" aria-hidden="true">G</span>
+                Continue with Google
+            </a>
+
             <div class="bottom-links">
                 <p>
                     Already registered?
@@ -598,7 +631,6 @@
                     event.preventDefault();
                     form.reportValidity();
                 }
-            });
             });
         });
     </script>
